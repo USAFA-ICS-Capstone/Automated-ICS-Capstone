@@ -247,10 +247,15 @@ def test_prompt_has_the_plan_in_the_process_steps():
         "update_plan call" in process
     )
     assert "your only memory" in process and "How to call it: update_plan" in process
-    assert "Then call update_plan with that host's step marked done." in process
-    assert "   d. If a step fails or cannot be done" in process and "mark it blocked" in process
+    assert "finish a host\n   completely before you start the next one" in process
+    assert "you MUST read its\n      registers before you record it" in process
+    assert "do not copy an earlier host's section" in process
+    assert "   d. Update your plan: call update_plan with this host's step marked done" in process
+    assert "   e. If a step fails or cannot be done" in process and "mark it blocked" in process
+    assert 'If a call returns "Not run again", you already have that result' in process
+    assert process.index("   c. Record the host") < process.index("   d. Update your plan")
     assert process.index("marked done") < process.index("Do not stop after the first")
-    assert NET_PROMPT_VERSION == "nx11"
+    assert NET_PROMPT_VERSION == "nx12"
 
 
 def test_network_settings_default_and_read_from_yaml():
