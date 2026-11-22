@@ -1,0 +1,200 @@
+[
+  {
+    "version": 1,
+    "saved_at": "2026-11-22T17:18:06.540694+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.2: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.10: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.12: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "Confirm Modbus controllers by reading registers",
+        "status": "todo"
+      },
+      {
+        "text": "Trace cross-network reachability",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "saved_at": "2026-11-22T17:29:16.200699+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.10: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.14: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "Confirm Modbus controllers by reading registers",
+        "status": "todo"
+      },
+      {
+        "text": "Trace cross-network reachability",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 3,
+    "saved_at": "2026-11-22T17:35:16.617457+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.10: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.45: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107: service_scan",
+        "status": "todo"
+      },
+      {
+        "text": "Confirm Modbus controllers by reading registers",
+        "status": "todo"
+      },
+      {
+        "text": "Trace cross-network reachability",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  }
+]

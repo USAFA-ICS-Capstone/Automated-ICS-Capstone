@@ -267,7 +267,9 @@ def _text_result(text: str, *, is_error: bool = False) -> CallToolResult:
 
 def duplicate_message(ref: str, tool: str) -> str:
     return (
-        f"Not run again: {tool} was already called with exactly these arguments, and its "
-        f"result is stored as {ref}. Use that result. If it is no longer in your context, "
-        f'call evidence_get("{ref}") (optionally with select=...) instead of repeating the call.'
+        f"Not run again: you already called {tool} with exactly these arguments. "
+        f"The result is stored as {ref}.\n"
+        f"If you need that result and it is not shown in full in your context, call "
+        f'evidence_get("{ref}") to read it again (add select=... for one part).\n'
+        f"Do not repeat the call: it will not run again."
     )

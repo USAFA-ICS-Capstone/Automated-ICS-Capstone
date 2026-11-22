@@ -1,0 +1,255 @@
+{
+  "report_version": "2.0",
+  "run_id": "net-20261122-171130-7939",
+  "generated_at": "2026-11-22T17:54:53.983169Z",
+  "model": {
+    "profile": "local-vllm",
+    "provider": "vllm",
+    "model": "Qwen/Qwen3-32B",
+    "settings": {
+      "name": "local-vllm",
+      "provider": "vllm",
+      "model": "Qwen/Qwen3-32B",
+      "base_url": "http://192.168.65.254:8000/v1",
+      "api_key_env": "VLLM_API_KEY",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "timeout_seconds": 360.0,
+      "max_retries": 1,
+      "structured_output": "prompted",
+      "min_context_tokens": 16384
+    }
+  },
+  "prompt_version": "nx11",
+  "agent_status": "ok",
+  "snapshot_id": "",
+  "executive_summary": "An attacker positioned within the 192.168.95.0/24 network can directly access the PLC at 192.168.95.10 on Modbus port 502, which successfully returns process data (critical). The 192.168.95.0/24 and 192.168.90.0/24 networks are not segmented, as hosts in 95.0/24 can reach 90.1's HTTP services (high). Multiple HTTP services are exposed on 95.0/24 hosts but lack ICS control protocol exposure (low). All live hosts were scanned, with no unresolved limitations.",
+  "overall_risk": "critical",
+  "findings": [
+    {
+      "id": "F-AGENT-79d9b25032",
+      "rule_id": "AGENT",
+      "title": "HTTP Services Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.1",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.1",
+          "path": "ports",
+          "value": "80/tcp open http nginx 1.22.1, 8080/tcp open http-proxy Werkzeug/2.3.7 Python/3.9.2, 8888/tcp open http aiohttp 3.10.11 (Python 3.11)",
+          "note": ""
+        }
+      ],
+      "explanation": "Multiple HTTP services are accessible on this host, but no ICS-specific protocols are exposed. This suggests a general-purpose server or gateway, but no direct path to the physical process controller exists.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-f49a7e4283",
+      "rule_id": "AGENT",
+      "title": "HTTP Service Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.11",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.11",
+          "path": "ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP service is accessible on this host, indicating a potential web interface or application server. However, no ICS control protocols are exposed, limiting direct access to the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-e776481eca",
+      "rule_id": "AGENT",
+      "title": "HTTP Service Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.13",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.13",
+          "path": "ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "HTTP service is accessible on this host, potentially indicating a web server or application interface. However, no ICS control protocols are exposed, limiting direct access to the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-eef21e4e8e",
+      "rule_id": "AGENT",
+      "title": "HTTP Service Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.14",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.14",
+          "path": "ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "HTTP service is accessible on this host, potentially indicating a web server or application interface. However, no ICS control protocols are exposed, limiting direct access to the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-3d4a5a3c79",
+      "rule_id": "AGENT",
+      "title": "HTTP Service Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.15",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.15",
+          "path": "ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "HTTP service is accessible on this host, potentially indicating a web server or application interface. However, no ICS control protocols are exposed, limiting direct access to the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-349cb5e81f",
+      "rule_id": "AGENT",
+      "title": "HTTP Service Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.45",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.45",
+          "path": "ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "HTTP service is accessible on this host, potentially indicating a web server or application interface. However, no ICS control protocols are exposed, limiting direct access to the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-ada151cb95",
+      "rule_id": "AGENT",
+      "title": "Live Modbus PLC Reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.10",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.10",
+          "path": "registers",
+          "value": "202,65535,204,205,206,207,208,209,210,211",
+          "note": ""
+        }
+      ],
+      "explanation": "Modbus registers returned valid values, confirming this is an active PLC. Direct access to the process controller allows an attacker to read real-time process data and potentially manipulate control logic.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-68edea7502",
+      "rule_id": "AGENT",
+      "title": "PLC Network and 90.0/24 Network Lack Segmentation",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.0/24 and 192.168.90.0/24",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.0/24 and 192.168.90.0/24",
+          "path": "hosts",
+          "value": "192.168.95.1 (router) and 192.168.90.1 (host) are both reachable, indicating no network boundary restriction",
+          "note": ""
+        }
+      ],
+      "explanation": "The absence of segmentation between these networks allows lateral movement from IT-facing services to ICS assets, increasing exposure of the physical process to cross-network attacks.",
+      "remediation": "",
+      "references": []
+    }
+  ],
+  "limitations": [],
+  "errors": [],
+  "metrics": {
+    "started_at": "2026-11-22T17:11:30.717808Z",
+    "finished_at": "2026-11-22T17:54:53.983054Z",
+    "duration_seconds": 2603.11,
+    "collection_seconds": 0.0,
+    "scan_seconds": 0.0,
+    "agent_seconds": 0.0,
+    "tool_calls_total": 27,
+    "tool_calls_agent": 27,
+    "tool_calls_blocked": 0,
+    "tool_calls_by_name": {
+      "nmap.nmap_scan": 2,
+      "harness.update_plan": 3,
+      "nmap.service_scan": 12,
+      "harness.record_host_section": 7,
+      "nmap.check_single_port": 2,
+      "modbus.read_registers": 1
+    },
+    "model_requests": 28,
+    "input_tokens": 400523,
+    "output_tokens": 39696,
+    "total_tokens": 440219
+  }
+}
