@@ -19,7 +19,7 @@ How rules are organised
   ``config/security_rules.yaml`` without touching this code.
 
 Rule ID prefixes:  C container | N network | R resources | S secrets hygiene
-                   I image hygiene     (V = vulnerabilities, see scanner.py)
+                   I image hygiene
 
 Every finding includes ``Evidence`` with the exact inspect field path and the
 observed value, so a reviewer can reproduce it with ``docker inspect``.
@@ -540,7 +540,7 @@ def published_ports(c: ContainerAsset, ctx: RuleContext) -> list[Finding]:
             explanation=(
                 "These ports are reachable from every network the Docker host is attached "
                 "to. This is an EXPOSURE observation, not a vulnerability by itself: risk "
-                "depends on the service behind the port (see image vulnerabilities and "
+                "depends on the service behind the port (its software and its "
                 "authentication). ICS management interfaces (HMI, PLC web UI, engineering "
                 "tools) should not be reachable from untrusted networks."
             ),

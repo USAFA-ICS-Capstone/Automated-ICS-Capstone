@@ -50,5 +50,10 @@ services:
       # The modbus server's DEFAULT device (when a read omits host). The agent
       # can also target any host in the ICS subnet per call (gated in
       # config/mcp_servers.yaml -> argument_policy.modbus).
-      GRFICS_PLC_HOST: ${GRFICS_PLC_HOST:-plc}
+      # Also the PLC address the agent's task names ("The PLC speaks Modbus at: ...").
+      # The PLC's ICS-network IP, not the name "plc": from kali's position the name
+      # resolves to the PLC's ADMIN-network address (172.18.0.x), which matches no
+      # host in the networks the agent assesses, so it could not tell which
+      # 192.168.95.x device is the PLC (run net-20261123-004642).
+      GRFICS_PLC_HOST: ${GRFICS_PLC_HOST:-192.168.95.2}
       GRFICS_PLC_PORT: ${GRFICS_PLC_PORT:-502}

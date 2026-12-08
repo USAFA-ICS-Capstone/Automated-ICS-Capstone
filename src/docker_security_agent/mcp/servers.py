@@ -62,8 +62,8 @@ class ToolCallFailed(Exception):
 def _parse_content(result: CallToolResult) -> list[Any]:
     """Turn MCP text content blocks into Python objects.
 
-    docker-mcp-server returns one text block per resource (each a JSON doc);
-    trivy-mcp returns one JSON text block. Non-JSON text is kept as a string.
+    docker-mcp-server returns one text block per resource (each a JSON doc).
+    Non-JSON text is kept as a string.
     """
     items: list[Any] = []
     for block in result.content:
@@ -106,8 +106,9 @@ class GuardedMCPServer(MCPServerStdio):
         self.max_result_chars = max_result_chars
         # Set by the pipeline for the agent phase (harness h2); None = h1 behaviour.
         self.evidence: EvidenceStore | None = None
-        # Harness h5: calls to this server wait in line, one at a time. trivy-mcp
-        # crashes ("concurrent map writes") when it gets several scans at once.
+        # Harness h5: calls to this server wait in line, one at a time, so a
+        # server never gets several calls at once (some MCP servers are not safe
+        # for concurrent calls).
         self._queue = asyncio.Lock()
 
     # ------------------------------------------------------------------ SDK path

@@ -4,7 +4,6 @@
 #
 #   deploy/agent/run.sh assess --model local-vllm --range-baseline clean-v2
 #   deploy/agent/run.sh doctor
-#   deploy/agent/run.sh setup
 #
 # Arguments are passed to `docker-audit` in the container.
 #

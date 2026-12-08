@@ -1,15 +1,14 @@
 """Build the deterministic ``Report`` and write ``deterministic_report.json`` + ``.md``.
 
 Every run writes this report. It contains no LLM output at all: it is what the
-rules and the scanner found, independently of the agent's own report
+the deterministic rules found, independently of the agent's own report
 (agent_report.py).
 
 ``build_report`` merges three sources into one validated ``Report`` object:
 
 1. the inventory snapshot      -> container / image / network tables
-2. confirmed findings          -> rule + scanner findings (facts), ordered by
-                                  severity (running resources and configuration
-                                  issues first within a severity)
+2. confirmed findings          -> rule findings (facts), ordered by severity
+                                  (running resources first within a severity)
 3. run metadata                -> MCP servers, metrics, errors
 
 ``render_markdown`` turns the Report into a human-readable document. The
@@ -24,12 +23,10 @@ from pathlib import Path
 
 from docker_security_agent.schemas.assets import InventorySnapshot
 from docker_security_agent.schemas.findings import Finding, Severity
-from docker_security_agent.schemas.observations import ImageScanResult
 from docker_security_agent.schemas.reports import (
     ContainerRow,
     DockerEndpointInfo,
     ImageRow,
-    ImageVulnerabilitySummary,
     MCPServerInfo,
     ModelInfo,
     NetworkRow,
@@ -39,14 +36,12 @@ from docker_security_agent.schemas.reports import (
     RunMetrics,
 )
 from docker_security_agent.security.findings import severity_counts
-from docker_security_agent.security.vulnerability_parser import SEVERITY_ORDER, sort_vulns
 
 # Always-true limitations of this tool.
 STANDARD_LIMITATIONS = [
     "Metadata-only assessment: no runtime behaviour, network traffic or in-container files "
     "were inspected, and no active scanning was performed.",
-    "Image vulnerabilities come from Trivy's database at scan time; exploitability depends on "
-    "whether the vulnerable code is reachable, which was not tested.",
+    "Image vulnerabilities (CVEs) are not assessed.",
     "Findings reflect the Docker state at the snapshot time only; historical runs are not "
     "evidence of current state.",
 ]
@@ -71,7 +66,6 @@ def build_report(
     manifest_sha256: str | None = None,
     config_sha256: str | None = None,
     findings: list[Finding],
-    scans: list[ImageScanResult],
     errors: list[str],
     metrics: RunMetrics,
 ) -> Report:
@@ -79,7 +73,6 @@ def build_report(
     by_resource: dict[str, int] = {}
     for f in findings:
         by_resource[f.resource_name] = by_resource.get(f.resource_name, 0) + 1
-    scans_by_image = {s.image_id: s for s in scans}
 
     # ---- inventory tables
     containers = [
@@ -101,9 +94,8 @@ def build_report(
     used_ids = set(snapshot.used_image_ids())
     images = []
     for img in snapshot.images:
-        if img.id not in used_ids and img.id not in scans_by_image:
+        if img.id not in used_ids:
             continue  # keep the report focused on images that matter
-        scan = scans_by_image.get(img.id)
         images.append(
             ImageRow(
                 name=img.display_name,
@@ -112,8 +104,6 @@ def build_report(
                 created=img.created[:19],
                 size_mb=round(img.size / 1e6, 1),
                 used_by=sorted(c.name for c in snapshot.containers if c.image_id == img.id),
-                vuln_counts=scan.counts if scan else {},
-                scan_status=(scan.status if scan else "not scanned"),
             )
         )
     networks = [
@@ -126,29 +116,6 @@ def build_report(
         )
         for n in snapshot.networks
     ]
-
-    # ---- vulnerabilities
-    vuln_summaries = []
-    totals = {s: 0 for s in SEVERITY_ORDER}
-    for scan in scans:
-        if scan.status != "ok":
-            continue
-        img = snapshot.image_by_id(scan.image_id)
-        for k, v in scan.counts.items():
-            totals[k] = totals.get(k, 0) + v
-        vuln_summaries.append(
-            ImageVulnerabilitySummary(
-                image=img.display_name if img else scan.image_ref,
-                image_id=scan.image_id,
-                digest=scan.digest,
-                scanner_version=scan.scanner_version,
-                counts=scan.counts,
-                top_vulnerabilities=[
-                    v.model_dump(exclude={"finding_key", "target"})
-                    for v in sort_vulns(scan.vulnerabilities)[:10]
-                ],
-            )
-        )
 
     # ---- prioritisation: severity first; within a severity, issues on
     # RUNNING containers before stopped ones (they are exploitable now).
@@ -166,11 +133,9 @@ def build_report(
             stopped = not (image_users.get(f.resource_name, set()) & running)
         else:
             stopped = False
-        # Within a severity: live resources first, then configuration
-        # findings (direct, certain impact) before CVE findings (impact
-        # depends on reachability), then the usual confidence/name order.
-        is_vuln = f.rule_id == "V001"
-        return (-f.severity.rank, stopped, is_vuln, *f.sort_key()[1:])
+        # Within a severity: live resources first, then the usual
+        # confidence/name order.
+        return (-f.severity.rank, stopped, *f.sort_key()[1:])
 
     candidates = [f for f in findings if f.severity.rank >= Severity.MEDIUM.rank]
     prioritized = [
@@ -187,7 +152,7 @@ def build_report(
     # ---- summary
     sev = severity_counts(findings)
     summary_text = (
-        f"Deterministic checks (rules and Trivy) produced {len(findings)} findings "
+        f"Deterministic rules produced {len(findings)} findings "
         f"({sev['critical']} critical, {sev['high']} high, {sev['medium']} medium, "
         f"{sev['low']} low, {sev['info']} info). No AI was involved in this report."
     )
@@ -201,18 +166,6 @@ def build_report(
         limitations.append(
             "Some inventory data could not be collected: " + "; ".join(snapshot.collection_errors)
         )
-    empty_scans = [s.image_ref for s in scans if s.status == "ok" and s.total == 0]
-    if empty_scans:
-        limitations.append(
-            "Trivy reported zero vulnerabilities for: " + ", ".join(empty_scans) + ". This can "
-            "mean the image is clean OR that Trivy does not support the image's OS/package "
-            "manager (e.g. Kali Linux); treat these as 'not assessed' until verified."
-        )
-    failed_scans = [s for s in scans if s.status != "ok"]
-    if failed_scans:
-        limitations.append(
-            "Image scans failed for: " + ", ".join(s.image_ref for s in failed_scans)
-        )
 
     summary = ReportSummary(
         overall_risk=_deterministic_risk(findings),
@@ -223,8 +176,6 @@ def build_report(
         networks_total=len(snapshot.networks),
         volumes_total=len(snapshot.volumes),
         findings_by_severity=severity_counts(findings),
-        vulnerable_images=sum(1 for s in scans if s.status == "ok" and s.total > 0),
-        total_vulnerabilities=totals,
     )
 
     return Report(
@@ -247,7 +198,6 @@ def build_report(
         images=images,
         networks=networks,
         findings=findings,
-        vulnerabilities=vuln_summaries,
         prioritized=prioritized,
         recommendations=recommendations,
         limitations=limitations,
@@ -315,7 +265,7 @@ def render_markdown(r: Report) -> str:
         f"(highest severity found) · **Generated:** {r.generated_at:%Y-%m-%d %H:%M UTC}\n"
     )
     md.append(
-        f"**Source:** rules + Trivy only, no AI · **Snapshot:** `{r.snapshot_id}`"
+        f"**Source:** deterministic rules only, no AI · **Snapshot:** `{r.snapshot_id}`"
         + (
             f" · **Agent model in this run:** `{r.model.profile}` (see agent_report.md)"
             if r.model
@@ -355,9 +305,6 @@ def render_markdown(r: Report) -> str:
         + f"- Snapshot captured: {r.snapshot_captured_at:%Y-%m-%d %H:%M:%S UTC}\n"
         f"- Containers: {s.containers_total} ({s.containers_running} running) · Images: "
         f"{s.images_total} · Networks: {s.networks_total} · Volumes: {s.volumes_total}\n"
-        f"- Images with known vulnerabilities: {s.vulnerable_images} · Total vulnerabilities: "
-        + ", ".join(f"{k} {v}" for k, v in s.total_vulnerabilities.items() if v)
-        + "\n"
     )
 
     md.append("\n## 3. Container inventory\n")
@@ -392,7 +339,7 @@ def render_markdown(r: Report) -> str:
     md.append("\n## 4. Image inventory\n")
     md.append(
         _table(
-            ["Image", "ID", "Digest", "Size (MB)", "Used by", "Scan", "Vulnerabilities"],
+            ["Image", "ID", "Digest", "Size (MB)", "Used by"],
             [
                 [
                     i.name,
@@ -400,8 +347,6 @@ def render_markdown(r: Report) -> str:
                     (i.digest or "-")[:40],
                     str(i.size_mb),
                     ", ".join(i.used_by) or "-",
-                    i.scan_status,
-                    ", ".join(f"{k[0]}:{v}" for k, v in i.vuln_counts.items() if v) or "-",
                 ]
                 for i in r.images
             ],
@@ -427,8 +372,7 @@ def render_markdown(r: Report) -> str:
 
     md.append("\n## 6. Prioritized findings\n")
     md.append(
-        "Ordered by severity; within a severity, running resources and configuration issues "
-        "first.\n"
+        "Ordered by severity; within a severity, running resources first.\n"
     )
     md.append(
         _table(
@@ -440,7 +384,7 @@ def render_markdown(r: Report) -> str:
         )
     )
 
-    config_findings = [f for f in r.findings if f.rule_id != "V001"]
+    config_findings = list(r.findings)
     md.append(f"\n## 7. Security misconfigurations ({len(config_findings)})\n")
     md.append(
         "Confirmed by deterministic rules. Each finding lists the exact Docker field "
@@ -449,49 +393,20 @@ def render_markdown(r: Report) -> str:
     for f in config_findings:
         md.append(_finding_block(f))
 
-    md.append("\n## 8. Known image vulnerabilities\n")
-    md.append(
-        "Reported by Trivy; CVE IDs, severities and versions are copied verbatim from "
-        "the scanner.\n"
-    )
-    for v in r.vulnerabilities:
-        md.append(f"### {v.image}\n")
-        md.append(
-            f"Digest: `{v.digest or 'n/a'}` · Scanner: Trivy {v.scanner_version} · "
-            f"Counts: " + ", ".join(f"{k} {n}" for k, n in v.counts.items() if n) + "\n"
-        )
-        md.append(
-            _table(
-                ["ID", "Severity", "Package", "Installed", "Fixed"],
-                [
-                    [
-                        t["vuln_id"],
-                        t["severity"],
-                        t["package"],
-                        t["installed_version"],
-                        t["fixed_version"] or "-",
-                    ]
-                    for t in v.top_vulnerabilities
-                ],
-            )
-        )
-    for f in [f for f in r.findings if f.rule_id == "V001"]:
-        md.append(_finding_block(f))
-
-    md.append("\n## 9. Remediation recommendations\n")
+    md.append("\n## 8. Remediation recommendations\n")
     md.append(
         "\n".join(f"{i}. {rec}" for i, rec in enumerate(r.recommendations, 1)) + "\n"
         if r.recommendations
         else "_None._\n"
     )
 
-    md.append("\n## 10. Limitations and unknowns\n")
+    md.append("\n## 9. Limitations and unknowns\n")
     md.append("\n".join(f"- {lim}" for lim in r.limitations) + "\n")
     if r.errors:
         md.append("\n**Errors / notes during the run:**\n")
         md.append("\n".join(f"- {_md_escape(e)}" for e in r.errors) + "\n")
 
-    md.append("\n## 11. Execution metrics\n")
+    md.append("\n## 10. Execution metrics\n")
     md.append(metrics_markdown(r.metrics, r.mcp_servers))
     return "\n".join(md)
 
@@ -504,9 +419,8 @@ def metrics_markdown(m: RunMetrics, mcp_servers: list[MCPServerInfo]) -> str:
             ["Metric", "Value"],
             [
                 [
-                    "Duration (total / collect / scan / agent)",
-                    f"{m.duration_seconds}s / {m.collection_seconds}s / {m.scan_seconds}s / "
-                    f"{m.agent_seconds}s",
+                    "Duration (total / collect / agent)",
+                    f"{m.duration_seconds}s / {m.collection_seconds}s / {m.agent_seconds}s",
                 ],
                 [
                     "Tool calls (total / by agent / blocked)",

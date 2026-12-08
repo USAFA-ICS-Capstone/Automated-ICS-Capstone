@@ -3,7 +3,6 @@
 import json
 from datetime import UTC, datetime
 
-import grfics
 import pytest
 
 from docker_security_agent.memory.database import SCHEMA_VERSION
@@ -15,7 +14,7 @@ from docker_security_agent.reporting.agent_report import (
 )
 from docker_security_agent.reporting.generator import build_report, render_markdown, write_report
 from docker_security_agent.schemas.assets import InventorySnapshot
-from docker_security_agent.schemas.observations import ImageScanResult, ToolCallRecord
+from docker_security_agent.schemas.observations import ToolCallRecord
 from docker_security_agent.schemas.reports import (
     AgentAssessment,
     AgentEvidence,
@@ -26,11 +25,6 @@ from docker_security_agent.schemas.reports import (
     RunMetrics,
 )
 from docker_security_agent.security import rules
-from docker_security_agent.security.vulnerability_parser import (
-    count_by_severity,
-    parse_findings_page,
-    vulnerability_findings,
-)
 
 
 @pytest.fixture
@@ -38,22 +32,6 @@ def repo(tmp_path):
     r = AssessmentRepository(tmp_path / "a.db")
     yield r
     r.close()
-
-
-@pytest.fixture
-def scans(snapshot):
-    vulns = parse_findings_page(grfics.trivy_findings_page(None, 10))[0]
-    image = next(i for i in snapshot.images if i.tags == ["fortiphyd/grfics-plc:latest"])
-    return [
-        ImageScanResult(
-            image_id=image.id,
-            image_ref=image.tags[0],
-            scanner_version="0.68.2",
-            scanned_at=datetime.now(UTC),
-            counts=count_by_severity(vulns),
-            vulnerabilities=vulns,
-        )
-    ]
 
 
 def _create(repo, run_id="run-1"):
@@ -90,14 +68,12 @@ def test_snapshot_roundtrip_and_dedupe(repo, snapshot):
     assert [c.name for c in loaded.containers] == [c.name for c in snapshot.containers]
 
 
-def test_scans_findings_tool_calls(repo, snapshot, settings, scans):
+def test_findings_and_tool_calls(repo, snapshot, settings):
     _create(repo)
     repo.save_snapshot(snapshot)
-    scan_id = repo.save_scan("run-1", snapshot.snapshot_id, scans[0])
-    n = repo.conn.execute(
-        "SELECT COUNT(*) FROM vulnerabilities WHERE scan_id = ?", (scan_id,)
-    ).fetchone()[0]
-    assert n == 3
+    # v6: no image scanning, so the scan tables are not created any more
+    tables = {r[0] for r in repo.conn.execute("SELECT name FROM sqlite_master")}
+    assert not {"scans", "vulnerabilities"} & tables
 
     findings = rules.evaluate(snapshot, settings.rules)
     repo.save_findings("run-1", findings)
@@ -123,8 +99,8 @@ def test_scans_findings_tool_calls(repo, snapshot, settings, scans):
 MODEL = ModelInfo(profile="local-qwen", provider="ollama", model="qwen3")
 
 
-def _report(snapshot, settings, scans):
-    findings = rules.evaluate(snapshot, settings.rules) + vulnerability_findings(scans, snapshot)
+def _report(snapshot, settings):
+    findings = rules.evaluate(snapshot, settings.rules)
     return build_report(
         run_id="run-x",
         status="completed",
@@ -134,13 +110,12 @@ def _report(snapshot, settings, scans):
         mcp_servers=[],
         snapshot=snapshot,
         findings=findings,
-        scans=scans,
         errors=[],
         metrics=RunMetrics(started_at=datetime.now(UTC)),
     ), findings
 
 
-def _agent_outputs(snapshot, scans, findings):
+def _agent_outputs(snapshot, findings):
     assessment = AgentAssessment(
         executive_summary="Router bridges zones.",
         overall_risk="high",
@@ -172,19 +147,19 @@ def _agent_outputs(snapshot, scans, findings):
     return report
 
 
-def test_deterministic_report_has_no_agent_content(snapshot, settings, scans):
-    report, _ = _report(snapshot, settings, scans)
+def test_deterministic_report_has_no_agent_content(snapshot, settings):
+    report, _ = _report(snapshot, settings)
     assert report.summary.overall_risk == "critical"
     assert report.prioritized
-    # configuration critical on a running container ranks before the image CVE critical
+    # a configuration critical on a running container ranks first
     assert report.prioritized[0].finding_id.startswith("F-C008")
-    assert report.summary.vulnerable_images == 1
+    assert not any(f.source == "scanner" for f in report.findings)  # no image scanning
     assert "No AI was involved" in report.summary.executive_summary
     assert report.recommendations  # remediation of the top findings
 
 
-def test_markdown_has_all_sections_and_files_are_written(snapshot, settings, scans, tmp_path):
-    report, findings = _report(snapshot, settings, scans)
+def test_markdown_has_all_sections_and_files_are_written(snapshot, settings, tmp_path):
+    report, findings = _report(snapshot, settings)
     md = render_markdown(report)
     for heading in (
         "1. Assessment summary",
@@ -194,13 +169,12 @@ def test_markdown_has_all_sections_and_files_are_written(snapshot, settings, sca
         "5. Network configuration",
         "6. Prioritized findings",
         "7. Security misconfigurations",
-        "8. Known image vulnerabilities",
-        "9. Remediation recommendations",
-        "10. Limitations and unknowns",
-        "11. Execution metrics",
+        "8. Remediation recommendations",
+        "9. Limitations and unknowns",
+        "10. Execution metrics",
     ):
         assert f"## {heading}" in md, heading
-    assert "CVE-2026-103111" in md
+    assert "Known image vulnerabilities" not in md and "Trivy" not in md
     md_path = write_report(report, tmp_path)
     json_path = md_path.with_suffix(".json")
     assert md_path.name == "deterministic_report.md"
@@ -211,9 +185,9 @@ def test_markdown_has_all_sections_and_files_are_written(snapshot, settings, sca
         assert secret not in json_path.read_text() and secret not in md
 
 
-def test_agent_report_files(snapshot, settings, scans, tmp_path, repo):
-    _, findings = _report(snapshot, settings, scans)
-    agent_report = _agent_outputs(snapshot, scans, findings)
+def test_agent_report_files(snapshot, settings, tmp_path, repo):
+    _, findings = _report(snapshot, settings)
+    agent_report = _agent_outputs(snapshot, findings)
     assert [f.resource_name for f in agent_report.findings] == ["router"]
     assert agent_report.overall_risk == "high"
 

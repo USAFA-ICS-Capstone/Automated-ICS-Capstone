@@ -1,1 +1,1 @@
-"""Deterministic security checks, vulnerability parsing and scanning."""
+"""Deterministic security checks (configuration rules)."""

@@ -47,33 +47,6 @@ servers:
       - system_info
       - system_version
 
-  # Trivy is a vulnerability scanner. In your project, it helps identify known vulnerabilities in Docker images.
-  # For example, your agent might:
-#1. Call image_list to discover the Docker images.
-#2. Call scan_image on an approved image.
-#3. Receive vulnerability findings.
-#4. Analyze and prioritize the results.
-  trivy:
-    enabled: true
-    role: image_scanner
-    command: trivy
-    args: ["mcp", "--transport", "stdio"]
-    env: {}
-    # Image scans can take minutes on first run for big images.
-    client_session_timeout_seconds: 900
-    allowed_tools:
-      - scan_image
-      - findings_list
-      - findings_get
-      - trivy_version
-    # trivy-mcp is a Trivy *plugin*. If it is missing, `docker-audit setup`
-    # (and `assess`, when auto_install is true) installs this pinned version.
-    setup:
-      auto_install: true
-      check_command: ["trivy", "plugin", "list"]
-      check_contains: "mcp"
-      install_command: ["trivy", "plugin", "install", "mcp@v0.0.20"]
-
   # ------------------------------------------------------------------------
   # PHASE 2 — network verification servers (used only by `docker-audit verify`,
   # never by `assess`). These ACT on the network, so their vantage point is the
@@ -140,13 +113,6 @@ servers:
 
 # Per-tool argument rules enforced by mcp/policy.py.
 argument_policy:
-  scan_image:
-    # Only images present in the current inventory snapshot may be scanned.
-    restrict_targets_to_inventory: true
-    # "secret" scanning is excluded on purpose: it would return secret values.
-    allowed_scan_types: ["vuln"]
-    forced_output_format: json
-
   # Phase 2: nmap may only be pointed at the GRFICS lab. A scan whose target is
   # neither an IP in these subnets nor one of these lab hostnames is refused.
   nmap:

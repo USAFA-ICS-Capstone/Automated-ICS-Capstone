@@ -5,7 +5,6 @@
 # also copies each run's reports and databases back to the Mac:
 #
 #   deploy/agent/build.sh                  # = compose build, + git provenance
-#   deploy/agent/run.sh setup              # once: Trivy DB
 #   deploy/agent/run.sh doctor             # preflight
 #   deploy/agent/run.sh assess --model local-vllm --range-baseline clean-v2
 #   docker compose -f deploy/agent/compose.yml run --rm test   # pytest in Docker
@@ -16,7 +15,7 @@
 # How the container reaches its dependencies:
 #   vLLM    -> host.docker.internal:8000 (the SSH tunnel to the GPU VM on the Mac)
 #   Docker  -> the Docker socket, FULL access (no read-only proxy since harness h4)
-#   MCP     -> docker-mcp-server and trivy-mcp run as stdio subprocesses
+#   MCP     -> docker-mcp-server (and Phase 2's nmap/modbus) run as stdio subprocesses
 #              INSIDE this container, so their reach is this container + Docker
 #
 # Containment (harness h4): this container mounts NO folder from the Mac.
@@ -66,8 +65,6 @@ x-agent: &agent
     # Docker-only storage, never Mac folders (run.sh copies results out).
     - agent-data:/app/data
     - agent-outputs:/app/outputs
-    # Trivy vulnerability DB + layer cache (filled by `setup`).
-    - trivy-cache:/home/agent/.cache/trivy
   # Hardening: non-root (uid 10001, set in the image), no Linux capabilities,
   # no privilege escalation. Group 0 only to open the Docker socket.
   # init reaps the MCP subprocesses.
@@ -86,7 +83,7 @@ services:
   agent:
     <<: *agent
     networks:
-      - default            # egress: vLLM tunnel on the Mac, Trivy DB download
+      - default            # egress: vLLM tunnel on the Mac
 
   # The automated test suite, inside the image (dev dependencies + tests).
   # No network at all: the tests use fakes, not Docker or an LLM.
@@ -112,4 +109,3 @@ services:
 volumes:
   agent-data:
   agent-outputs:
-  trivy-cache:

@@ -38,7 +38,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "integration: talks to local subprocesses (fake MCP server) but no Docker or LLM",
-    "e2e: requires Docker Desktop + the read-only socket proxy (+ trivy for scans)",
+    "e2e: requires Docker Desktop and access to the Docker socket",
     "llm: requires a live LLM endpoint (Ollama / vLLM / OpenAI)",
 ]
 # e2e and llm tests are opt-in: `uv run pytest -m e2e` / `-m llm`.

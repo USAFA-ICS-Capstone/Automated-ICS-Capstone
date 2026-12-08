@@ -3,11 +3,8 @@
 Responsibilities:
 
 * ``check_docker_endpoint`` - make sure Docker answers at ``docker_host``.
-* ``ensure_server_setup``   - install the trivy-mcp plugin on demand (the
-  "dynamic install" for servers that are not Python packages; docker-mcp-server
-  needs nothing because ``uvx`` fetches the pinned version itself).
-* ``trivy_db_status`` / ``download_trivy_db`` - trivy-mcp always runs Trivy
-  with ``--skip-update``, so the vulnerability DB must already be present.
+* ``check_server_command``  - make sure a server's executable is on PATH
+  (docker-mcp-server needs nothing more: ``uvx`` fetches the pinned version).
 * ``build_servers``         - create one ``GuardedMCPServer`` per enabled server.
 * ``connect``               - connect a set of servers with the SDK's
   ``MCPServerManager``; servers that fail to start are dropped (graceful
@@ -18,11 +15,8 @@ Responsibilities:
 
 from __future__ import annotations
 
-import json
 import shutil
-import subprocess
 from dataclasses import dataclass, field
-from typing import Any
 from urllib.parse import urlparse
 
 import httpx
@@ -85,7 +79,7 @@ def check_docker_endpoint(settings: Settings, timeout: float = 5.0) -> DockerEnd
 
 
 # ---------------------------------------------------------------------------
-# Server setup (dynamic install of the Trivy plugin) and the Trivy DB
+# Server executables
 # ---------------------------------------------------------------------------
 
 
@@ -94,74 +88,15 @@ class SetupStatus:
     server: str
     command_found: bool
     ready: bool
-    installed_now: bool = False
     message: str = ""
 
 
-def ensure_server_setup(cfg: MCPServerConfig, install: bool) -> SetupStatus:
-    """Make sure a server's executable (and plugin, if any) is available.
-
-    ``install=True`` runs the configured install command when the check fails.
-    """
+def check_server_command(cfg: MCPServerConfig) -> SetupStatus:
+    """Make sure a server's executable is available on PATH."""
     if shutil.which(cfg.command) is None:
-        hint = (
-            "Install uv: https://docs.astral.sh/uv/"
-            if cfg.command == "uvx"
-            else ("Install Trivy: brew install trivy" if cfg.command == "trivy" else "")
-        )
+        hint = "Install uv: https://docs.astral.sh/uv/" if cfg.command in ("uv", "uvx") else ""
         return SetupStatus(cfg.name, False, False, message=f"'{cfg.command}' not on PATH. {hint}")
-
-    setup = cfg.setup
-    if setup is None or not setup.check_command:
-        return SetupStatus(cfg.name, True, True, message="no setup required")
-
-    def _check() -> bool:
-        out = subprocess.run(setup.check_command, capture_output=True, text=True, timeout=60)
-        return out.returncode == 0 and setup.check_contains in (out.stdout + out.stderr)
-
-    if _check():
-        return SetupStatus(cfg.name, True, True, message="ready")
-    if not (install and setup.auto_install and setup.install_command):
-        return SetupStatus(
-            cfg.name,
-            True,
-            False,
-            message=f"not installed; run: {' '.join(setup.install_command)}",
-        )
-    proc = subprocess.run(setup.install_command, capture_output=True, text=True, timeout=600)
-    if proc.returncode != 0 or not _check():
-        return SetupStatus(
-            cfg.name, True, False, message=f"install failed: {proc.stderr.strip()[-500:]}"
-        )
-    return SetupStatus(cfg.name, True, True, installed_now=True, message="installed")
-
-
-def trivy_db_status() -> dict[str, Any]:
-    """Return Trivy's vulnerability-DB metadata (empty dict if not downloaded)."""
-    if shutil.which("trivy") is None:
-        return {}
-    proc = subprocess.run(
-        ["trivy", "version", "--format", "json"], capture_output=True, text=True, timeout=60
-    )
-    if proc.returncode != 0:
-        return {}
-    try:
-        info = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        return {}
-    db = info.get("VulnerabilityDB") or {}
-    return {"trivy_version": info.get("Version", ""), **db}
-
-
-def download_trivy_db() -> tuple[bool, str]:
-    """Download/refresh Trivy's vulnerability DB (needs internet, ~120 MB)."""
-    proc = subprocess.run(
-        ["trivy", "image", "--download-db-only", "--quiet"],
-        capture_output=True,
-        text=True,
-        timeout=900,
-    )
-    return proc.returncode == 0, (proc.stderr or proc.stdout).strip()[-500:]
+    return SetupStatus(cfg.name, True, True, message="ready")
 
 
 # ---------------------------------------------------------------------------

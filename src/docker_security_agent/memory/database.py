@@ -12,15 +12,17 @@ runs          one row per assessment run: model, prompt version, MCP versions,
               immutable manifest + its hashes
 snapshots     inventory snapshots (content-addressed by snapshot_id); shared
               by every run that used the same evidence
-scans         one row per image scan (linked to the snapshot it belongs to)
-vulnerabilities  every vulnerability Trivy reported for a scan
-findings      every finding of a run (rule, scanner and agent), with evidence
+findings      every finding of a run (rule and agent), with evidence
 tool_calls    audit trail of every MCP/function tool call in a run
 tool_outputs  (v5) the full result of every agent tool call, keyed by
               the short reference the agent sees (E1, E2...); what
               ``evidence_get`` reads back and the audit trail of what the
               agent was shown
 agent_sections (v5) the per-container sections the agent wrote during a run
+
+v6 removed image scanning (Trivy): the ``scans`` and ``vulnerabilities`` tables
+are no longer created or written. Databases created before v6 keep them, with
+their old rows, untouched.
 
 Large/nested values (evidence lists, snapshot documents, metrics) are stored
 as JSON text; everything you would filter on has its own column.
@@ -34,7 +36,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_info (
@@ -80,35 +82,6 @@ CREATE TABLE IF NOT EXISTS runs (
     report_json     TEXT,                  -- deterministic Report (`docker-audit report`)
     agent_report_json TEXT,                -- AgentReport (agent runs only)
     comparison_json TEXT                   -- legacy: comparison removed, no longer written
-);
-
-CREATE TABLE IF NOT EXISTS scans (
-    scan_id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    run_id          TEXT REFERENCES runs(run_id),
-    snapshot_id     TEXT REFERENCES snapshots(snapshot_id),
-    image_id        TEXT NOT NULL,
-    image_ref       TEXT NOT NULL,
-    digest          TEXT,
-    scanner         TEXT NOT NULL,
-    scanner_version TEXT,
-    status          TEXT NOT NULL,
-    error           TEXT,
-    scanned_at      TEXT NOT NULL,
-    duration_seconds REAL,
-    counts_json     TEXT
-);
-
-CREATE TABLE IF NOT EXISTS vulnerabilities (
-    scan_id         INTEGER NOT NULL REFERENCES scans(scan_id),
-    vuln_id         TEXT NOT NULL,
-    package         TEXT,
-    installed_version TEXT,
-    fixed_version   TEXT,
-    has_fix         INTEGER,
-    severity        TEXT,
-    artifact_type   TEXT,
-    target          TEXT,
-    finding_key     TEXT
 );
 
 CREATE TABLE IF NOT EXISTS findings (
@@ -162,8 +135,6 @@ CREATE TABLE IF NOT EXISTS agent_sections (
     PRIMARY KEY (run_id, resource_name)
 );
 
-CREATE INDEX IF NOT EXISTS idx_scans_snapshot ON scans(snapshot_id);
-CREATE INDEX IF NOT EXISTS idx_vulns_scan ON vulnerabilities(scan_id);
 CREATE INDEX IF NOT EXISTS idx_findings_run ON findings(run_id);
 CREATE INDEX IF NOT EXISTS idx_tool_calls_run ON tool_calls(run_id);
 """

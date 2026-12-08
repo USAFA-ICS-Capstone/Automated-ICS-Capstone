@@ -255,7 +255,7 @@ def test_prompt_has_the_plan_in_the_process_steps():
     assert 'If a call returns "Not run again", you already have that result' in process
     assert process.index("   c. Record the host") < process.index("   d. Update your plan")
     assert process.index("marked done") < process.index("Do not stop after the first")
-    assert NET_PROMPT_VERSION == "nx12"
+    assert NET_PROMPT_VERSION == "nx14"
 
 
 def test_network_settings_default_and_read_from_yaml():

@@ -15,11 +15,9 @@ Mac folders (docs/running-the-agent.md).
 
 Argument rules (configured in mcp_servers.yaml -> argument_policy):
 
-* ``scan_image`` may only target images that exist in the current inventory
-  snapshot, so the agent cannot make Trivy pull arbitrary images from the
-  internet. Scan types are limited (no ``secret`` scanning, which would return
-  secret values) and the output format is forced to JSON.
-* ``findings_list`` may only request the allowed categories.
+* ``nmap``   - Phase 2 scans may only target the lab subnets / hostnames, with
+  forced flags per tool.
+* ``modbus`` - Phase 2 Modbus reads may only target hosts inside the lab.
 """
 
 from __future__ import annotations
@@ -50,9 +48,6 @@ class ToolPolicy:
         self._allowed: dict[str, set[str]] = {
             s.name: set(s.allowed_tools) for s in mcp_config.servers.values() if s.enabled
         }
-        self._scan = mcp_config.argument_policy.scan_image
-        # Filled by set_scan_targets() once the inventory is known.
-        self._scan_targets: set[str] | None = None
         # Phase 2: which servers are nmap (so their target is gated to the lab).
         self._nmap = mcp_config.argument_policy.nmap
         self._nmap_servers = {
@@ -74,10 +69,6 @@ class ToolPolicy:
 
     # ---- configuration ----------------------------------------------------
 
-    def set_scan_targets(self, image_references: set[str]) -> None:
-        """Tell the policy which image references exist (from the snapshot)."""
-        self._scan_targets = set(image_references)
-
     def allowed_tools(self, server: str) -> list[str]:
         return sorted(self._allowed.get(server, set()))
 
@@ -95,10 +86,6 @@ class ToolPolicy:
                 False, f"Tool '{tool}' on server '{server}' is not in the approved tool list."
             )
 
-        if tool == "scan_image":
-            return self._check_scan_image(args)
-        if tool == "findings_list":
-            return self._check_findings_list(args)
         if server in self._nmap_servers:
             decision = self._check_nmap(args)
             forced = self._nmap.forced_flags.get(tool)
@@ -183,42 +170,3 @@ class ToolPolicy:
             False,
             f"Target {target} is outside the lab subnets ({subnets}).",
         )
-
-    def _check_scan_image(self, args: dict[str, Any]) -> PolicyDecision:
-        target = str(args.get("target", "")).strip()
-        if not target:
-            return PolicyDecision(False, "scan_image requires a 'target' image reference.")
-
-        if self._scan.restrict_targets_to_inventory:
-            if self._scan_targets is None:
-                return PolicyDecision(
-                    False, "No inventory snapshot loaded; image scans are not permitted yet."
-                )
-            if target not in self._scan_targets:
-                return PolicyDecision(
-                    False,
-                    f"Image '{target}' is not in the current Docker inventory. Only local "
-                    "images listed by image_list/container_inspect may be scanned.",
-                )
-
-        # Keep only approved scan types; default to the first approved one.
-        requested = args.get("scanType") or []
-        if isinstance(requested, str):
-            requested = [requested]
-        scan_types = [t for t in requested if t in self._scan.allowed_scan_types]
-        args["scanType"] = scan_types or self._scan.allowed_scan_types[:1]
-        args["targetType"] = "image"
-        args["outputFormat"] = self._scan.forced_output_format
-        args["target"] = target
-        return PolicyDecision(True, arguments=args)
-
-    def _check_findings_list(self, args: dict[str, Any]) -> PolicyDecision:
-        if not args.get("batchID"):
-            return PolicyDecision(False, "findings_list requires 'batchID' from scan_image.")
-        categories = args.get("categories") or []
-        if isinstance(categories, str):
-            categories = [categories]
-        allowed = [c for c in categories if c in self._scan.allowed_scan_types]
-        args["categories"] = allowed or self._scan.allowed_scan_types[:1]
-        args.setdefault("minSeverity", "UNKNOWN")
-        return PolicyDecision(True, arguments=args)

@@ -1,11 +1,10 @@
 """End-to-end tests against the REAL Docker environment (opt-in).
 
-Run with:   uv run pytest -m e2e            (Docker + proxy + Trivy)
+Run with:   uv run pytest -m e2e            (Docker + proxy)
             uv run pytest -m "e2e and llm"  (also needs the default Ollama model)
 
 Requirements: Docker Desktop running, the read-only socket proxy started
-(deploy/socket-proxy/compose.yml), docker-mcp-server reachable through uvx,
-and Trivy + trivy-mcp installed with its DB downloaded (`docker-audit setup`).
+(deploy/socket-proxy/compose.yml) and docker-mcp-server reachable through uvx.
 
 The key assertion is READ-ONLY behaviour: the set of containers (with their
 state), images, networks and volumes must be identical before and after the
@@ -64,19 +63,17 @@ def proxy_write_requests() -> int | None:
 
 async def test_deterministic_assessment_is_read_only(live_settings):
     settings = live_settings
-    settings.experiment.scan.max_images = 1  # keep the test fast
     before_state = docker_state(settings)
     before_writes = proxy_write_requests()
 
     result = await run_assessment(settings, AssessOptions(use_agent=False))
 
-    # 1-7: servers connected, inventory, findings, scans, SQLite, reports
+    # 1-7: servers connected, inventory, findings, SQLite, reports
     report = result.report
     assert result.status in ("completed", "completed_with_errors")
     assert report.summary.containers_total == len(before_state["containers"])
     assert report.findings, "expected at least one finding on a real host"
-    assert {s.name for s in report.mcp_servers if s.connected} == {"docker", "trivy"}
-    assert len(report.vulnerabilities) <= 1
+    assert {s.name for s in report.mcp_servers if s.connected} == {"docker"}
     assert result.md_path.exists() and result.md_path.with_suffix(".json").exists()
     repo = AssessmentRepository(settings.assessment_db_path)
     assert repo.get_run(result.run_id)["status"] == result.status
@@ -98,7 +95,7 @@ async def test_agent_assessment_is_read_only(live_settings):
     before_state = docker_state(settings)
     before_writes = proxy_write_requests()
 
-    result = await run_assessment(settings, AssessOptions(scan=False))
+    result = await run_assessment(settings, AssessOptions())
 
     assert result.report.model is not None
     assert result.report.findings

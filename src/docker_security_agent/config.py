@@ -133,36 +133,20 @@ class AgentConfig(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-class ServerSetup(BaseModel):
-    """Optional self-installation for an MCP server (used for the Trivy plugin)."""
-
-    auto_install: bool = False
-    check_command: list[str] = Field(default_factory=list)
-    check_contains: str = ""
-    install_command: list[str] = Field(default_factory=list)
-
-
 class MCPServerConfig(BaseModel):
     """How to launch one MCP server and which of its tools are approved."""
 
     name: str = ""  # filled in from the YAML key
     enabled: bool = True
-    # docker_inspection / image_scanner are Phase 1 (read-only). network_scanner
-    # (nmap) and ics_protocol (modbus) are the Phase 2 verification servers: they
-    # ACT on the network, so they are only ever built by `docker-audit verify`.
-    role: Literal["docker_inspection", "image_scanner", "network_scanner", "ics_protocol"]
+    # docker_inspection is Phase 1 (read-only). network_scanner (nmap) and
+    # ics_protocol (modbus) are the Phase 2 servers: they ACT on the network, so
+    # they are only ever built by `docker-audit network`.
+    role: Literal["docker_inspection", "network_scanner", "ics_protocol"]
     command: str
     args: list[str] = Field(default_factory=list)
     env: dict[str, str] = Field(default_factory=dict)
     client_session_timeout_seconds: float = 60
     allowed_tools: list[str]
-    setup: ServerSetup | None = None
-
-
-class ScanImagePolicy(BaseModel):
-    restrict_targets_to_inventory: bool = True
-    allowed_scan_types: list[str] = Field(default_factory=lambda: ["vuln"])
-    forced_output_format: str = "json"
 
 
 class NmapScanPolicy(BaseModel):
@@ -199,7 +183,6 @@ class ModbusHostPolicy(BaseModel):
 
 
 class ArgumentPolicy(BaseModel):
-    scan_image: ScanImagePolicy = Field(default_factory=ScanImagePolicy)
     nmap: NmapScanPolicy = Field(default_factory=NmapScanPolicy)
     modbus: ModbusHostPolicy = Field(default_factory=ModbusHostPolicy)
 
@@ -213,7 +196,7 @@ class MCPConfig(BaseModel):
         return [s for s in self.servers.values() if s.enabled]
 
     def server_for_role(self, role: str) -> MCPServerConfig | None:
-        """First enabled server with the given role (docker_inspection / image_scanner)."""
+        """First enabled server with the given role (e.g. docker_inspection)."""
         return next((s for s in self.enabled_servers() if s.role == role), None)
 
 
@@ -235,7 +218,6 @@ class RulesConfig(BaseModel):
     home_directory_roots: list[str] = Field(default_factory=list)
     sensitive_home_subpaths: list[str] = Field(default_factory=list)
     secret_env_name_patterns: list[str] = Field(default_factory=list)
-    vulnerability_min_severity: Severity = "low"
 
 
 # ---------------------------------------------------------------------------
@@ -243,22 +225,11 @@ class RulesConfig(BaseModel):
 # ---------------------------------------------------------------------------
 
 
-class ScanConfig(BaseModel):
-    enabled: bool = True
-    scope: Literal["used", "all"] = "used"
-    max_images: int = 0
-    severities: list[str] = Field(
-        default_factory=lambda: ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
-    )
-    page_size: int = 500
-
-
 class ExperimentConfig(BaseModel):
     # Names the environment/scenario being assessed; recorded in run manifests.
     scenario_id: str = "unspecified"
     objective: str
     default_model: str
-    scan: ScanConfig = Field(default_factory=ScanConfig)
     data_dir: str = "data"
     output_dir: str = "outputs"
 
