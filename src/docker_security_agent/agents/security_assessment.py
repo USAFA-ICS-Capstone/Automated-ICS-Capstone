@@ -6,7 +6,7 @@ One OpenAI Agents SDK ``Agent`` with:
 
 * **instructions** (``INSTRUCTIONS``, versioned by ``PROMPT_VERSION``) that
   define the defensive, evidence-only role;
-* **MCP tools** from the approved servers (docker inspection + Trivy), already
+* **MCP tools** from the approved server (docker inspection), already
   filtered and guarded by ``GuardedMCPServer``. These are its ONLY tools: it
   does not see the application's deterministic findings or stored scans, so
   it has to discover issues itself. Its findings are reported as it gives
@@ -186,7 +186,7 @@ def build_agent(
     # bundle	Contains the selected LLM and its settings, such as an OpenAI or compatible local model
     bundle: ModelBundle,
     *,
-    # mcp_servers	Gives the agent access to external tools, such as Docker inspection and Trivy
+    # mcp_servers	Gives the agent access to external tools (Docker inspection)
     mcp_servers: list[GuardedMCPServer],
     # tools	The harness tools (evidence_get, record_container_section; see security_tools.py)
     tools: list[FunctionTool] | None = None,

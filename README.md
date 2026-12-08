@@ -5,8 +5,8 @@ containerized industrial control system (ICS) environments. A single AI agent
 (`DockerSecurityAssessmentAgent`, built on the OpenAI Agents SDK) inspects authorized
 Docker resources through **read-only MCP tools**, decides by itself what to inspect and
 scan, and reports the risks it finds for an OT context. Independently, **deterministic
-security rules** and **Trivy image scans** assess the same environment. The agent never
-sees their results. Every run
+security rules** assess the same environment. The agent never sees their results.
+Image vulnerability scanning (Trivy) was removed on 2026-12-08: CVEs are not assessed. Every run
 produces evidence-backed **JSON and Markdown reports**: what the agent found, and what the
 deterministic checks found. The two are independent: nothing scores one against the other.
 
@@ -64,7 +64,7 @@ machine (macOS 15, Apple Silicon, Docker Desktop 4.88 / Engine 29.7.2, Ollama 0.
 | 2 | uv project, config loading, CLI, tests | Done |
 | 3 | MCP integration: registry, allow-list policy, result shaping (redaction removed in h3, read-only proxy removed in h4) | Done, verified live |
 | 4 | Model factory: OpenAI, Ollama, vLLM; capability checks | Done. Ollama verified live; OpenAI and vLLM verified with unit tests and mocked HTTP (no API key or vLLM server was available) |
-| 5 | Deterministic rules (20 configuration rules + V001 scanner rule), Trivy integration, findings and evidence schemas | Done, verified live |
+| 5 | Deterministic rules (20 configuration rules), findings and evidence schemas (the V001 Trivy scanner rule and Trivy integration were removed on 2026-12-08) | Done, verified live |
 | 6 | Single agent with autonomous tool selection | Done, verified live with `qwen3:14b` |
 | 7 | SQLite sessions and assessment store; JSON and Markdown reports | Done |
 | 8 | Automated tests, controlled live assessment, read-only verification | Done (see [Testing](#14-testing)) |
@@ -81,7 +81,6 @@ GPU VM, see [`docs/running-the-agent.md`](docs/running-the-agent.md):
 uv sync                                       # host tools: range.sh, model checks
 cp .env.example .env                          # API keys / endpoints
 deploy/agent/build.sh                         # build the agent image
-deploy/agent/run.sh setup                     # Trivy DB in the agent's volume
 deploy/agent/run.sh doctor                    # everything green?
 deploy/grfics/range.sh reset clean-v2         # lab at its known starting state
 caffeinate -i deploy/agent/run.sh assess --model local-vllm --range-baseline clean-v2
@@ -101,7 +100,6 @@ The reports are written to `outputs/<RUN_ID>/`: `agent_report.md` and
 | macOS (or Linux) | development platform | — |
 | **Docker Desktop** (running) | the environment being assessed | https://docs.docker.com/desktop/ · check: `docker info` |
 | **uv** | Python 3.12, virtualenv, dependencies; also launches docker-mcp-server via `uvx` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` · check: `uv --version` |
-| **Trivy** | image vulnerability scanner used by the trivy-mcp server | `brew install trivy` · check: `trivy --version` |
 | Ollama *(optional)* | local models | https://ollama.com · check: `ollama list` |
 | OpenAI API key *(optional)* | frontier model | put `OPENAI_API_KEY` in `.env` |
 | vLLM server *(optional)* | self-hosted models | see [8.3](#83-vllm) |
@@ -111,9 +109,6 @@ any MCP server manually:
 
 - **docker-mcp-server** is started on demand with `uvx docker-mcp-server==2.2.7`, which
   downloads the pinned version into uv's cache on first use.
-- **trivy-mcp** is a Trivy *plugin*. `docker-audit setup` (and `assess`, when the plugin is
-  missing) runs `trivy plugin install mcp@v0.0.20` automatically. Only the `trivy` binary
-  itself is a manual prerequisite.
 
 ### 3.2 Install the project
 
@@ -145,16 +140,6 @@ access. Containment comes from running the agent in its container and from Docke
 sharing no Mac folders; see "Containment and recovery" in
 [`docs/running-the-agent.md`](docs/running-the-agent.md).
 
-### 3.5 One-time setup: Trivy plugin and vulnerability database
-
-```bash
-uv run docker-audit setup
-```
-
-This installs the trivy-mcp plugin if it is missing and downloads Trivy's vulnerability
-database (about 120 MB). The download is required because trivy-mcp always runs Trivy
-with `--skip-update`.
-
 ### 3.6 Prepare a local model (Ollama)
 
 ```bash
@@ -179,8 +164,8 @@ Two things matter:
 ### 3.7 Verify everything
 
 ```bash
-uv run docker-audit doctor          # config, Docker, MCP servers, Trivy DB, default model
-uv run docker-audit mcp check       # starts both MCP servers, compares tools with the allow-list
+uv run docker-audit doctor          # config, Docker, MCP servers, default model
+uv run docker-audit mcp check       # starts the MCP servers, compares tools with the allow-list
 uv run docker-audit models          # every model profile with capability status
 ```
 
@@ -188,14 +173,13 @@ Expected `mcp check` output (abridged):
 
 ```text
 ✓ docker (docker_inspection): 77 tools registered, 11 exposed to the agent
-✓ trivy (image_scanner): 6 tools registered, 4 exposed to the agent
 ```
 
 ### 3.8 Run assessments
 
 ```bash
 uv run docker-audit inventory                       # read-only inventory snapshot (no LLM)
-uv run docker-audit assess --no-agent               # rules + Trivy only (no LLM)
+uv run docker-audit assess --no-agent               # rules only (no LLM)
 uv run docker-audit assess --model local-qwen       # full assessment with the agent
 uv run docker-audit runs                            # list runs
 uv run docker-audit report --run-id <RUN_ID>        # view a stored report
@@ -222,31 +206,28 @@ socket, and `deploy/agent/run.sh` copies each run's `outputs/<RUN_ID>/` and data
 One `docker-audit assess` run (`src/docker_security_agent/pipeline.py`):
 
 ```text
-0. preflight      model capability check; Docker reachable ONLY via the read-only proxy;
-                  trivy-mcp plugin + Trivy DB present (installed if missing)
+0. preflight      model capability check; Docker reachable
 1. record run     SQLite `runs` row (status=running)
 2. deterministic  the APPLICATION (not the LLM) collects evidence:
                     a) inventory snapshot via docker-mcp-server (5 read-only tool calls)
                     b) 20 deterministic rules -> confirmed findings
-                    c) Trivy scan of every image in use via trivy-mcp -> confirmed V001 findings
                   This is the answer key. The agent never sees it.
 3. agent          DockerSecurityAssessmentAgent gets ONLY the objective (and which
                   containers are out of scope) and the approved MCP tools. It DECIDES
-                  which containers, networks and images to inspect and which images to
-                  scan, and returns its own findings, each with the tool, field and value
+                  which containers, networks and images to inspect, and returns its own findings, each with the tool, field and value
                   it is based on (AgentAssessment)
-4. persist        findings, scans, tool calls, metrics, the two reports -> SQLite
+4. persist        findings, tool calls, metrics, the two reports -> SQLite
 5. reports        outputs/<RUN_ID>/agent_report.{json,md}, deterministic_report.{json,md}
                   (the agent's findings are reported as it gave them, unchecked)
 ```
 
-**Why step 2 runs first.** The agent's guard rails need the inventory: the tool policy
-only lets Trivy scan images that exist. The agent itself gets nothing from it: no summary,
-no finding counts, no stored scans. It has to discover the environment with its tools,
+**Why step 2 runs first.** The run manifest pins the evidence (the inventory snapshot)
+before the agent starts. The agent itself gets nothing from it: no summary, no finding
+counts. It has to discover the environment with its tools,
 which is what makes its tool use and its findings comparable across models.
 
 **Division of labor.** Deterministic code decides *what is objectively true*: rule
-matches, scanner output, schema validity and evidence linkage. The agent shows *what an
+matches, schema validity and evidence linkage. The agent shows *what an
 LLM can discover on its own* and how it explains and prioritizes it for an OT
 environment. The two reports are read side by side; there is no automatic scoring. If the
 agent fails (timeout, bad output, weak tool calling), the deterministic report is still
@@ -283,18 +264,14 @@ live run (see
    - OpenAI  (Responses)   MCPServerStdio                     (agent conversations)
    - Ollama  (ChatCompl.)  + ToolPolicy (allow-list,        - AssessmentRepository
    - vLLM    (ChatCompl.)    argument rules)                  (runs, snapshots, scans,
-  llm/capabilities.py      + (no redaction since h3)          vulns, findings,
+  llm/capabilities.py      + (no redaction since h3)          findings,
    (tools / context /      + shaping (compact results)        tool_calls)
     structured output)     + ToolCallRecorder (audit)
        |                   + leak guardrail (SDK)
        |                         |
-       |              +----------+-----------+
-       |              v                      v
-       |     docker-mcp-server 2.2.7    trivy-mcp 0.0.20
-       |     (uvx, READONLY=1,          (Trivy plugin,
-       |      11 tools approved)         4 tools approved)
-       |              |                      |
-       |              +----------+-----------+
+       |                         v
+       |                docker-mcp-server 2.2.7
+       |                (uvx, READONLY=1, 11 tools approved)
        |                         v
        |         docker-socket-proxy (GET/HEAD only, 127.0.0.1:2375)
        |                         v
@@ -304,7 +281,7 @@ live run (see
      tools = the approved MCP tools ONLY (no access to the deterministic results)
                                  |
                                  v
-   security/ rules.py · vulnerability_parser.py · scanner.py   (deterministic findings)
+   security/ rules.py · findings.py   (deterministic findings)
                                  |
                                  v
    reporting/ agent_report.py · generator.py
@@ -327,16 +304,14 @@ keeps it inside Docker. The table records all four original layers:
 |---|---|---|---|
 | 1 | **API boundary (removed in harness h4)** | Was `docker-socket-proxy`: `POST=0`; only CONTAINERS/IMAGES/NETWORKS/VOLUMES/INFO/VERSION enabled; bound to 127.0.0.1. MCP servers get `DOCKER_HOST=tcp://127.0.0.1:2375` and never the socket. | `POST .../exec`, `POST .../stop` and `GET /secrets` → **403**. During assessments the proxy log shows only GET/HEAD. |
 | 2 | **Server mode** | `DOCKER_MCP_SERVER_READONLY=1` unregisters mutating tools. | 77 tools remain, including `secret_inspect`, `swarm_join_tokens`, `container_archive_get`. **Read-only mode is not enough on its own.** |
-| 3 | **Tool allow-list** | `allowed_tools` in `config/mcp_servers.yaml`, applied to *visibility* (SDK `create_static_tool_filter`) and again at *call time* (`ToolPolicy`). Trivy `scan_image` may only target images in the current inventory, `secret` scanning is stripped, and output is forced to JSON. | `mcp check`: 11 of 77 Docker tools and 4 of 6 Trivy tools are exposed. Integration tests call `container_exec` and `scan_filesystem` directly and they are refused before reaching the server. |
+| 3 | **Tool allow-list** | `allowed_tools` in `config/mcp_servers.yaml`, applied to *visibility* (SDK `create_static_tool_filter`) and again at *call time* (`ToolPolicy`). | `mcp check`: 11 of 77 Docker tools are exposed. Integration tests call `container_exec` directly and it is refused before reaching the server. |
 | 4 | **Redaction (removed in harness h3)** | Tool results are no longer scrubbed: finding credentials is part of this experimental lab, so environment values, labels and secrets reach the model, SQLite and the reports as Docker returns them. | `tests/integration`: credential values are present in what the agent sees and in the snapshot. |
 
 Other controls:
 
 - **Minimal subprocess environment.** The MCP SDK passes only a few safe variables
   (`PATH`, `HOME`, ...) to MCP servers, so `OPENAI_API_KEY` and similar are not inherited.
-- **Tool output is data, not instructions.** The agent's instructions say so, and
-  trivy-mcp's `meta` block (which contains instructions addressed to the assistant) is
-  removed before results reach the model.
+- **Tool output is data, not instructions.** The agent's instructions say so.
 - **Limits.** `max_turns` (30), `max_tool_calls` (40) and a wall-clock timeout (1200 s)
   are configurable in `config/agent.yaml`.
 - **The range reset is outside the boundary on purpose.** `deploy/grfics/range.sh` changes
@@ -361,7 +336,7 @@ Full evaluation and live verification results: [`docs/mcp-selection.md`](docs/mc
 | Purpose | Selected | Approved tools |
 |---|---|---|
 | Docker inspection | [docker-mcp-server](https://pypi.org/project/docker-mcp-server/) 2.2.7 (L337-org, MIT), via `uvx`, `DOCKER_MCP_SERVER_READONLY=1` | `container_list`, `container_inspect`, `image_list`, `image_inspect`, `image_history`, `network_list`, `network_inspect`, `volume_list`, `volume_inspect`, `system_info`, `system_version` |
-| Image vulnerabilities | [trivy-mcp](https://github.com/aquasecurity/trivy-mcp) 0.0.20 (Aqua Security, Trivy plugin) | `scan_image`, `findings_list`, `findings_get`, `trivy_version` |
+| Image vulnerabilities | none: trivy-mcp was used until 2026-12-08, then removed | — |
 | Rejected | `mcp-server-docker` (ckreiling) | has no read-only mode; exposes run/remove/build |
 | Deferred | Docker MCP Toolkit / Gateway | catalog and gateway only; provides no inventory tools itself |
 
@@ -454,7 +429,6 @@ path and observed value as evidence.
 | R002 | No restart policy | info |
 | S001 | Credential-like environment variable *names* (values never read) | medium |
 | I001 | Image on a floating tag (`latest` / untagged) | low |
-| V001 | Image has known vulnerabilities (from Trivy; severity = highest CVE) | per scan |
 
 Stopped containers are analyzed too (they can be restarted) and labelled as such. The
 audit's own socket proxy is excluded through `ignore_containers`.
@@ -476,14 +450,14 @@ give the same ID across runs and models), `resource`, `category`, `severity`,
 
 | status | source | meaning |
 |---|---|---|
-| `confirmed` | `rule` / `scanner` | an objective fact from Docker metadata or Trivy |
+| `confirmed` | `rule` | an objective fact from Docker metadata |
 | `potential` | `agent` | a finding the agent reported, as it gave it (not checked against the data); needs human review |
 
 **Agent findings.** The agent returns each finding with `resource_name`, `severity`,
 `evidence` (the tool it used, the field path such as `HostConfig.Privileged`, and the value
-it saw), `vulnerability_ids` (CVE/GHSA IDs for image vulnerabilities), `explanation` and
-`remediation` (`AgentAssessment` in `schemas/reports.py`). These are reported as the agent
-gave them: nothing checks that the resource, field or CVE is real (the validator was
+it saw), `explanation` and `remediation` (`AgentAssessment` in `schemas/reports.py`;
+CVE IDs are not reported). These are reported as the agent gave them: nothing checks
+that the resource or field is real (the validator was
 removed on 2026-11-09), so every agent finding has confidence `low` and needs human review.
 
 **The two reports** (`outputs/<RUN_ID>/`):
@@ -491,7 +465,7 @@ removed on 2026-11-09), so every agent finding has confidence `low` and needs hu
 | File | Contents |
 |---|---|
 | `agent_report.md` / `.json` | Only what the agent found: summary, its overall risk, its findings with evidence (unchecked), recommendations, its stated limitations, metrics |
-| `deterministic_report.md` / `.json` | No AI: 1 summary · 2 environment overview · 3 container inventory · 4 image inventory · 5 network configuration · 6 prioritized findings · 7 misconfigurations · 8 known image vulnerabilities · 9 remediation · 10 limitations · 11 execution metrics |
+| `deterministic_report.md` / `.json` | No AI: 1 summary · 2 environment overview · 3 container inventory · 4 image inventory · 5 network configuration · 6 prioritized findings · 7 misconfigurations · 8 remediation · 9 limitations · 10 execution metrics |
 
 A sample report from an earlier version (one combined `report.md`, before the agent was
 separated from the deterministic results) is in [`docs/sample-report/`](docs/sample-report/).
@@ -503,7 +477,7 @@ separated from the deterministic results) is in [`docs/sample-report/`](docs/sam
 | Store | File | Contents |
 |---|---|---|
 | Agent sessions | `data/agent_sessions.db` | OpenAI Agents SDK `SQLiteSession` (conversation history). Each run gets a new session by default; `--session NAME` continues a named one. |
-| Assessment store | `data/assessments.db` | `runs` (model provider, ID and config, prompt version, MCP server versions, objective, snapshot, status, errors, metrics, the deterministic report, the agent report), `snapshots`, `scans`, `vulnerabilities`, `findings` (rule, scanner and agent), `tool_calls` |
+| Assessment store | `data/assessments.db` | `runs` (model provider, ID and config, prompt version, MCP server versions, objective, snapshot, status, errors, metrics, the deterministic report, the agent report), `snapshots`, `findings` (rule and agent), `tool_calls`, `tool_outputs`, `agent_sections`. (Databases created before schema v6 also keep the old `scans` / `vulnerabilities` tables.) |
 
 **Comparing models on the same environment:** reset the range before each run, so every
 model starts from the same verified state and is scored against the same answer key.
@@ -555,8 +529,7 @@ baseline, prompt version and model.
 
 | Command | Purpose |
 |---|---|
-| `docker-audit doctor [--probe]` | Validate config, Docker, MCP servers, Trivy DB and default model |
-| `docker-audit setup [--skip-db]` | Install the trivy-mcp plugin; download/refresh the Trivy DB |
+| `docker-audit doctor [--probe]` | Validate config, Docker, MCP servers and default model |
 | `docker-audit models [--provider openai\|ollama\|vllm] [--probe]` | Model profiles with capability status; `--provider ollama` lists installed models |
 | `docker-audit models --provider ollama --create-variant MODEL [--num-ctx N]` | Create a larger-context Ollama variant |
 | `docker-audit mcp check` | Start each MCP server; registered vs. exposed vs. missing tools |
@@ -582,10 +555,9 @@ Every module starts with a docstring explaining its role. A suggested reading or
 4. `mcp/policy.py`, `mcp/shaping.py`, `mcp/registry.py`.
 5. `inventory/collector.py` and `inventory/parsers.py`: Docker JSON to typed assets.
 6. `security/rules.py`: the 20 rules (each a small, documented function).
-7. `security/scanner.py` and `security/vulnerability_parser.py`: Trivy via MCP.
-8. `agents/security_assessment.py`: instructions, first message, agent construction (MCP
+7. `agents/security_assessment.py`: instructions, first message, agent construction (MCP
    tools only), run limits.
-9. `reporting/agent_report.py`, `reporting/generator.py`,
+8. `reporting/agent_report.py`, `reporting/generator.py`,
     `memory/repository.py`, `llm/factory.py`, `llm/capabilities.py`, `cli.py`.
 
 ```text
@@ -600,7 +572,7 @@ Every module starts with a docstring explaining its role. A suggested reading or
 │   ├── llm/        factory.py · capabilities.py
 │   ├── mcp/        servers.py · policy.py · shaping.py · recorder.py · registry.py
 │   ├── inventory/  collector.py · parsers.py
-│   ├── security/   rules.py · findings.py · scanner.py · vulnerability_parser.py
+│   ├── security/   rules.py · findings.py
 │   ├── memory/     database.py · repository.py · sessions.py
 │   ├── schemas/    assets.py · findings.py · observations.py · reports.py
 │   └── reporting/  generator.py
@@ -615,15 +587,15 @@ Every module starts with a docstring explaining its role. A suggested reading or
 
 ```bash
 uv run pytest                      # unit + integration (default; no Docker, no LLM, no API)
-uv run pytest -m e2e               # + live Docker/proxy/Trivy end-to-end
+uv run pytest -m e2e               # + live Docker end-to-end
 uv run pytest -m "e2e and llm"     # + live agent run with the default model
 ```
 
 | Level | Files | What it covers | Needs |
 |---|---|---|---|
-| Unit (78) | `tests/unit/` | config validation; env expansion; policy (allow-list, scan targets, argument normalization); shaping (compaction, trivy `meta` removed, truncation); parsers; stable snapshot IDs; all rules against GRFICS-like fixtures (incl. a hardened container with **zero** findings); Trivy parsing and pagination; comparison (field and prefix matching, aliases, wording tie-breaks, image findings via containers, rejected findings never count, scores); SQLite repository; the two reports and their Markdown sections; model factory; Ollama/vLLM/OpenAI capability checks (mocked HTTP); prompted-JSON parsing; snapshot IDs independent of Docker's mount ordering | nothing |
-| Integration (11) | `tests/integration/` | real MCP subprocesses (fake docker/trivy servers): hidden and refused dangerous tools, unredacted results over MCP, collection, scan pagination, graceful server failure; **real SDK agent loop** with the SDK's `ScriptedModel` (MCP-only tools, a first message without inventory or findings, session persistence, tool budget, max turns, invalid output); full pipeline live-with-fakes producing both reports, an agent scan outside the answer key refused, failed agent still producing reports, live re-run of an agent manifest | Python only |
-| End-to-end (2) | `tests/e2e/` | full assessment against the real Docker host; Docker state fingerprint unchanged; no write request reached the proxy; live agent run | Docker + proxy + Trivy (+ Ollama for `llm`) |
+| Unit (78) | `tests/unit/` | config validation; env expansion; policy (allow-list, nmap/Modbus target gates); shaping (compaction, truncation); parsers; stable snapshot IDs; all rules against GRFICS-like fixtures (incl. a hardened container with **zero** findings); comparison (field and prefix matching, aliases, wording tie-breaks, image findings via containers, rejected findings never count, scores); SQLite repository; the two reports and their Markdown sections; model factory; Ollama/vLLM/OpenAI capability checks (mocked HTTP); prompted-JSON parsing; snapshot IDs independent of Docker's mount ordering | nothing |
+| Integration (11) | `tests/integration/` | real MCP subprocesses (a fake docker server): hidden and refused dangerous tools, unredacted results over MCP, collection, graceful server failure; **real SDK agent loop** with the SDK's `ScriptedModel` (MCP-only tools, a first message without inventory or findings, session persistence, tool budget, max turns, invalid output); full pipeline live-with-fakes producing both reports, failed agent still producing reports, live re-run of an agent manifest | Python only |
+| End-to-end (2) | `tests/e2e/` | full assessment against the real Docker host; Docker state fingerprint unchanged; no write request reached the proxy; live agent run | Docker (+ Ollama for `llm`) |
 
 The mocked tests use the OpenAI Agents SDK's own test double
 (`agents.testing.ScriptedModel`), so the real SDK loop runs without an LLM.
@@ -641,7 +613,8 @@ The live agent results above used prompt v3, in which the agent was given the
 deterministic findings. Prompt v4 (MCP tools only, scored against those findings) has
 been verified with the automated tests only.
 
-**Containerized agent (2026-10-20, Docker Desktop 4.88.1 / Engine 29.7.2):**
+**Containerized agent (2026-10-20, Docker Desktop 4.88.1 / Engine 29.7.2; recorded before
+Trivy was removed on 2026-12-08, so it still mentions Trivy):**
 
 | Check | Result |
 |---|---|
@@ -730,11 +703,8 @@ engine dedicated to it: unrelated containers show up as differences.
 
 - **Metadata only.** No runtime behavior, network traffic or in-container files are
   analyzed, and no active scanning is done (by design).
-- **Exploitability is not tested.** Trivy matches package versions against its database.
-  A CVE is reported as present, not as reachable.
-- **Trivy OS coverage.** Some distributions are not supported (e.g. Kali, used by
-  GRFICS's attacker container). Such images return zero findings and are reported as
-  "not assessed" rather than clean.
+- **No image vulnerability scanning.** Trivy was removed on 2026-12-08, so known CVEs in
+  the container images are not assessed by either the rules or the agent.
 - **No redaction (since harness h3).** Credential values in environment variables and
   labels reach the model, the SQLite databases and the reports unmodified, because
   finding credentials is part of this experimental lab. Treat `data/` and `outputs/`
@@ -757,23 +727,18 @@ engine dedicated to it: unrelated containers show up as differences.
 - **docker-mcp-server maturity.** It is a small community project, and on 2026-10-08 its
   GitHub default branch contained only a README. It is pinned to the reviewed PyPI
   version, and the proxy remains the real boundary.
-- **trivy-mcp** has had no commit since December 2025 and always uses `--skip-update`. It
-  is pinned; the fallback would be a small adapter around `trivy image --format json`.
 - **Prompt injection.** Labels or container names could contain hostile text. The agent
   is told to treat tool output as data, and it has no write capability, so the worst case
   is a misleading report. Agent findings are not validated, so invented facts can also
   appear in it.
 - **macOS Option B networking** differs from upstream GRFICS (see section 15).
 - **Containerized agent** (section 3.10):
-  - The agent's own container is ignored by the rules, but its image is in use while it
-    runs, so with `scan.scope: used` Trivy scans `docker-audit-agent:latest` too (one
-    extra V001 finding compared with a host run). This is the same treatment the proxy
-    image already gets. Range baselines recorded from the host do not include the agent
-    container either, so run `range verify` / `--range-baseline` from the host.
+  - The agent's own container is ignored by the rules. Range baselines recorded from the
+    host do not include the agent container either, so run `range verify` /
+    `--range-baseline` from the host.
   - `deploy/grfics/range.sh` (the reset tool) needs write access to Docker and stays on
     the host; the e2e tests (`-m e2e`) use the host `docker` CLI and also run on the host.
-  - The root filesystem is writable (uv needs a cache lock); Trivy's Java DB is not
-    downloaded by `setup` (see 3.10 step 3).
+  - The root filesystem is writable (uv needs a cache lock).
 
 ---
 
@@ -784,13 +749,11 @@ engine dedicated to it: unrelated containers show up as differences.
 | `docker_host ... does not look like the read-only socket proxy` | `docker compose -f deploy/socket-proxy/compose.yml up -d` |
 | `Model 'X' does not support tool calling` | Pick a model with `Tools = yes` in `docker-audit models --provider ollama` |
 | `Context window 4096 < 16384` warning | `docker-audit models --provider ollama --create-variant <model>` and use the variant |
-| `--skip-db-update cannot be specified on the first run` | `uv run docker-audit setup` (downloads the Trivy DB) |
 | First `mcp check` is slow | `uvx` downloads docker-mcp-server on first use (once) |
 | `VIRTUAL_ENV ... does not match` warning | Harmless; another venv is active. Run `deactivate`. |
 | Container: `network docker-audit-mgmt declared as external, but could not be found` | Start (or recreate) the proxy first: `docker compose -f deploy/socket-proxy/compose.yml up -d` |
 | Container: `Cannot reach Docker proxy at http://docker-audit-socket-proxy:2375` | The proxy was started from an older compose file without the `docker-audit-mgmt` network; run the `up -d` above again |
 | Container: model check cannot reach Ollama | `curl http://localhost:11434/api/tags` on the Mac; Ollama must be running. For a non-default address set `AGENT_OLLAMA_BASE_URL` |
-| Container: `scan <image>: Tool error: MCPError: failed to scan project` on a Java image | Trivy Java DB missing: `docker compose -f deploy/agent/compose.yml run --rm --entrypoint trivy agent image --download-java-db-only` |
 | Agent status `invalid_output` | The model's final answer was not valid JSON. Try `structured_output: native` or a stronger model. |
 
 ---
@@ -804,8 +767,7 @@ engine dedicated to it: unrelated containers show up as differences.
 2. Static analysis of `docker-compose.yml` before deployment, so GRFICS can be assessed
    without running it (same rules, a different collector).
 3. Mapping findings to the CIS Docker Benchmark and to MITRE ATT&CK for ICS techniques.
-4. SBOM export (Trivy CycloneDX) and SBOM-based re-scanning without image access.
-5. An optional GRFICS deployment in a Linux VM (Option A) for high-fidelity network
+4. An optional GRFICS deployment in a Linux VM (Option A) for high-fidelity network
    findings.
 
 ---
@@ -813,6 +775,6 @@ engine dedicated to it: unrelated containers show up as differences.
 ## License and acknowledgements
 
 - GRFICSv3 by Fortiphyd Logic (GPLv3), used only as an assessment target and not vendored.
-- Trivy and trivy-mcp by Aqua Security; docker-mcp-server by L337-org;
+- docker-mcp-server by L337-org;
   docker-socket-proxy by Tecnativa; OpenAI Agents SDK by OpenAI. These are used as
   dependencies under their own licenses (see each project).

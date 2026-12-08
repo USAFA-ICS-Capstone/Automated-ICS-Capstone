@@ -4,10 +4,10 @@ A *finding* is one security statement about one resource, for example
 "container `simulation` mounts the Docker socket". Every finding carries:
 
 * ``evidence``  - the exact observed values that support it (inspect field
-                  path + value, or a Trivy record), so a human can verify it;
-* ``status``    - ``confirmed`` when produced by a deterministic rule or the
-                  scanner, ``potential`` when reported by the LLM;
-* ``source``    - who produced it: ``rule``, ``scanner`` or ``agent``.
+                  path + value), so a human can verify it;
+* ``status``    - ``confirmed`` when produced by a deterministic rule,
+                  ``potential`` when reported by the LLM;
+* ``source``    - who produced it: ``rule`` or ``agent``.
 
 This separation is what lets the report say "these are facts" versus
 "the model thinks this may matter, please review".
@@ -47,7 +47,7 @@ _SEVERITY_RANK = {
 
 
 class Confidence(StrEnum):
-    HIGH = "high"  # objective fact read directly from Docker / scanner output
+    HIGH = "high"  # objective fact read directly from Docker
     MEDIUM = "medium"  # strong indicator, but context could change the conclusion
     LOW = "low"  # weak signal / heuristic
 
@@ -59,7 +59,7 @@ class FindingStatus(StrEnum):
 
 class FindingSource(StrEnum):
     RULE = "rule"
-    SCANNER = "scanner"
+    SCANNER = "scanner"  # legacy: image scanning (Trivy) was removed; old runs only
     AGENT = "agent"
 
 
@@ -73,14 +73,14 @@ class Category(StrEnum):
     RESOURCES = "resources"
     SECRETS_HYGIENE = "secrets-hygiene"
     IMAGE_HYGIENE = "image-hygiene"
-    IMAGE_VULNERABILITY = "image-vulnerability"
+    IMAGE_VULNERABILITY = "image-vulnerability"  # legacy: old runs only (no image scans)
     OTHER = "other"
 
 
 class Evidence(BaseModel):
     """One observed fact supporting a finding."""
 
-    source: str  # "docker_inspect", "docker_image_inspect", "docker_network", "trivy", "agent"
+    source: str  # "docker_inspect", "docker_image_inspect", "docker_network", "agent"
     resource: str  # resource name the fact was read from
     path: str  # where in the source document, e.g. "HostConfig.Privileged"
     value: str  # observed value, stringified

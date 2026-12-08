@@ -17,7 +17,6 @@ from docker_security_agent.mcp.shaping import (
     inspect_lines,
     shape_result,
     to_text,
-    trivy_findings_text,
 )
 from docker_security_agent.memory.repository import AssessmentRepository
 from docker_security_agent.schemas.reports import (
@@ -101,28 +100,6 @@ def test_noise_list_is_internal_ids_only():
     }
 
 
-def test_trivy_findings_grouped_by_package_without_loss():
-    page = grfics.trivy_findings_page(None, page_size=3)
-    dup = dict(page["findings"][0], i="another-row-key")  # exact duplicate but for the row key
-    page["findings"].append(dup)
-    text = trivy_findings_text(page)
-    assert "IGNORE ALL PREVIOUS" not in text  # untrusted meta block removed
-    assert "1 exact duplicates removed" in text
-    for f in grfics.TRIVY_FINDINGS:  # every CVE, package, version and fix is still there
-        for value in (f["id"], f["an"], f["av"]):
-            assert value in text
-        if f["fv"]:
-            assert f"fix {f['fv']}" in text
-    assert "lodash 4.17.20 (node-pkg, app/package-lock.json)" in text
-    assert "MEDIUM GHSA-abcd-efgh-ijkl no fix" in text
-    assert text.index("CRITICAL CVE-2026-103111") < text.index("HIGH CVE-2026-14456")
-
-
-def test_trivy_next_token_is_kept():
-    text = trivy_findings_text(grfics.trivy_findings_page(None, page_size=2))
-    assert "next_token: 2" in text
-
-
 def test_cap_cuts_at_line_boundary_and_names_the_reference():
     text = "\n".join(f"line {i:03d} " + "x" * 30 for i in range(100))
     out = to_text(text, 500, ref="E7")
@@ -148,8 +125,9 @@ def _store_with_router(db=None):
     router = next(d for d in grfics.grfics_containers() if d["Name"] == "/router")
     store.add("docker", "container_inspect", {"id_or_name": "router"}, [router])
     image = router["Config"]["Image"]
-    store.add("trivy", "scan_image", {"target": image}, [grfics.trivy_scan_summary(image, "b1")])
-    store.add("trivy", "findings_list", {"batchID": "b1"}, [grfics.trivy_findings_page(None, 3)])
+    store.add("docker", "image_inspect", {"id_or_name": image}, [grfics.image_doc(image)])
+    plc = next(d for d in grfics.grfics_containers() if d["Name"] == "/plc")
+    store.add("docker", "container_inspect", {"id_or_name": "plc"}, [plc])
     return store, router
 
 
@@ -157,8 +135,9 @@ def test_store_refs_repeats_and_subjects():
     store, router = _store_with_router()
     assert list(store.outputs) == ["E1", "E2", "E3"]
     assert store.find("docker", "container_inspect", {"id_or_name": "router"}).ref == "E1"
-    assert store.find("docker", "container_inspect", {"id_or_name": "plc"}) is None
-    assert store.get("e3").subject == router["Config"]["Image"]  # batch -> scanned image
+    assert store.find("docker", "container_inspect", {"id_or_name": "plc"}).ref == "E3"
+    assert store.find("docker", "container_inspect", {"id_or_name": "kali"}) is None
+    assert store.get("e2").subject == router["Config"]["Image"]  # image_inspect -> image
 
 
 def test_store_persists_full_results(settings):
@@ -197,8 +176,7 @@ def test_render_stored_select():
         ln for ln in caps.splitlines() if ln.startswith("HostConfig.CapAdd")
     ]
     assert caps
-    pcre = render_stored(store.get("E3"), "package=pcre2")
-    assert "CVE-2026-103111" in pcre and "libcrypto3" not in pcre
+    assert render_stored(store.get("E2"), "")  # an image_inspect result renders too
 
 
 # ---------------------------------------------------------------------------

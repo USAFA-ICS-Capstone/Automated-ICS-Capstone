@@ -197,21 +197,3 @@ class InventorySnapshot(BaseModel):
                 seen.setdefault(c.image_id, None)
         return list(seen)
 
-    def image_references(self) -> set[str]:
-        """Every string that legitimately identifies a local image.
-
-        Used by the policy layer to decide whether a Trivy scan target is
-        "in inventory": full IDs, short IDs, tags and digests all count.
-        """
-        refs: set[str] = set()
-        for img in self.images:
-            refs.add(img.id)
-            refs.add(img.id.removeprefix("sha256:"))
-            refs.add(img.id.removeprefix("sha256:")[:12])
-            refs.update(img.tags)
-            refs.update(img.digests)
-        for c in self.containers:
-            if c.image_ref:
-                refs.add(c.image_ref)
-        return refs
-

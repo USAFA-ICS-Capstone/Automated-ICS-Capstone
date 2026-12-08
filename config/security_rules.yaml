@@ -4,7 +4,7 @@
 # Rule logic lives in src/docker_security_agent/security/rules.py; this file
 # controls which rules run, their severities, and the lists they match on.
 # Rule IDs:  C = container, N = network, R = resources, S = secrets hygiene,
-#            I = image, V = vulnerabilities (scanner).
+#            I = image.
 # ---------------------------------------------------------------------------
 
 # Rules listed here are skipped entirely.
@@ -94,6 +94,3 @@ secret_env_name_patterns:
   - "*CREDENTIAL*"
   - "*ACCESS_KEY*"
 
-# Vulnerability scan findings: one finding per image whose highest severity
-# is at least this level.
-vulnerability_min_severity: low

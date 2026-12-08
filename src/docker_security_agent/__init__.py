@@ -14,7 +14,7 @@ High-level map of the package (read in this order to understand the flow):
         registry.py           build servers from config, health checks, setup.
 
     inventory/              Turn raw `docker inspect` JSON into typed assets.
-    security/               Deterministic rules, Trivy parsing, scan orchestration.
+    security/               Deterministic configuration rules.
     llm/                    Model factory (OpenAI / Ollama / vLLM) + capability checks.
     agents/                 The single DockerSecurityAssessmentAgent.
     memory/                 SQLite: agent sessions + structured assessment store.
@@ -66,7 +66,10 @@ __version__ = "0.1.0"
 #         config/network finding with vulnerability_ids [] (assess the agent
 #         without vulnerability scanning)
 #   v15 - findings have no vulnerability_ids field at all (CVEs are not reported)
-PROMPT_VERSION = "v15"
+#   v16 - image scanning (Trivy) removed from the project: the objective no longer
+#         asks for "known image vulnerabilities" and evidence_get's help text no
+#         longer offers Trivy filters (package=/severity=/CVE ID)
+PROMPT_VERSION = "v16"
 
 # Bumped whenever the harness around the agent changes what the model sees or
 # can do, independently of the prompt text. Recorded in every run manifest.

@@ -95,6 +95,26 @@ profiles:
       Any model served by vLLM's OpenAI-compatible server. The server must be
       started with --enable-auto-tool-choice and a --tool-call-parser.
 
+  vm-qwen35-122b:
+    provider: vllm
+    # Qwen3.5-122B-A10B (MoE: 122B total, ~10B active per token), served on the GPU
+    # VM as the GPTQ-Int4 build (~70 GB; BF16 ~244 GB does not fit 4x A6000).
+    # Must match --served-model-name on the VM. Same endpoint and key as
+    # local-vllm; only one vLLM server fits on the VM at a time.
+    model: "Qwen/Qwen3.5-122B-A10B"
+    base_url: "${VLLM_BASE_URL:-http://localhost:8000/v1}"
+    api_key_env: VLLM_API_KEY
+    # Same sampling/limits as local-vllm (Qwen3-32B) so the two models are compared
+    # with only the model changed.
+    temperature: 0.3
+    max_tokens: 8192
+    timeout_seconds: 360
+    max_retries: 1
+    structured_output: prompted
+    description: >-
+      Qwen3.5-122B-A10B GPTQ-Int4 on the GPU VM via vLLM. Server needs
+      --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3.
+
   vm-flash-next:
     provider: vllm
     # Must match --served-model-name of the flashnext container on the GPU VM.

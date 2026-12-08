@@ -1,12 +1,11 @@
-"""A fake MCP server (stdio) that imitates docker-mcp-server or trivy-mcp.
+"""A fake MCP server (stdio) that imitates docker-mcp-server.
 
 Integration tests launch this script as a real MCP subprocess, exactly like
 the application launches the real servers, so the whole client path
 (SDK MCPServerStdio -> GuardedMCPServer -> policy/shaping) is
-exercised without Docker, Trivy or network access.
+exercised without Docker or network access.
 
     python fake_mcp_server.py docker   # docker-mcp-server look-alike
-    python fake_mcp_server.py trivy    # trivy-mcp look-alike
 
 The docker variant deliberately ALSO registers dangerous tools
 (``container_exec``, ``secret_list``) so tests can prove they are hidden from
@@ -86,44 +85,5 @@ def build_docker() -> MCPServer:
     return server
 
 
-def build_trivy() -> MCPServer:
-    server = MCPServer("fake-trivy")
-
-    @server.tool()
-    def trivy_version():
-        return "v0.68.2-fake"
-
-    @server.tool()
-    def scan_image(
-        target: str,
-        targetType: str,
-        scanType: list[str],
-        outputFormat: str = "json",
-        severities: list[str] | None = None,
-        fixedOnly: bool = False,
-    ):
-        _log("scan_image", {"target": target, "scanType": scanType, "outputFormat": outputFormat})
-        return grfics.trivy_scan_summary(target, batch_id=f"batch-{target}")
-
-    @server.tool()
-    def findings_list(
-        batchID: str, minSeverity: str, categories: list[str], limit: int = 100, token: str = ""
-    ):
-        _log("findings_list", {"batchID": batchID, "token": token, "categories": categories})
-        return grfics.trivy_findings_page(token or None)
-
-    @server.tool()
-    def findings_get(batchID: str, id: str):
-        return next((f for f in grfics.TRIVY_FINDINGS if f["i"] == id), "finding not found")
-
-    @server.tool()
-    def scan_filesystem(target: str, scanType: list[str]):
-        _log("scan_filesystem", {"target": target})
-        return "FILESYSTEM SCANNED"  # must never be reachable
-
-    return server
-
-
 if __name__ == "__main__":
-    kind = sys.argv[1] if len(sys.argv) > 1 else "docker"
-    (build_docker() if kind == "docker" else build_trivy()).run("stdio")
+    build_docker().run("stdio")

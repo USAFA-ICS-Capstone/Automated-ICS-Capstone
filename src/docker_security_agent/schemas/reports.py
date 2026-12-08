@@ -9,7 +9,7 @@ Three families live here:
    optional/complex schemas.
 
 2. ``Report`` - the deterministic report (``deterministic_report.json`` /
-   ``.md``): inventory, rule findings, scanner results and run metrics. It is
+   ``.md``): inventory, rule findings and run metrics. It is
    produced without any AI and is independent of the agent report.
 
 3. ``AgentReport`` - the agent report (``agent_report.json`` / ``.md``): only
@@ -125,8 +125,6 @@ class ImageRow(BaseModel):
     created: str
     size_mb: float
     used_by: list[str]
-    vuln_counts: dict[str, int] = Field(default_factory=dict)
-    scan_status: str = "not scanned"
 
 
 class NetworkRow(BaseModel):
@@ -135,15 +133,6 @@ class NetworkRow(BaseModel):
     internal: bool
     subnets: list[str]
     containers: list[str]
-
-
-class ImageVulnerabilitySummary(BaseModel):
-    image: str
-    image_id: str
-    digest: str | None
-    scanner_version: str
-    counts: dict[str, int]
-    top_vulnerabilities: list[dict[str, Any]]  # highest-severity first, capped
 
 
 class PrioritizedEntry(BaseModel):
@@ -159,7 +148,6 @@ class RunMetrics(BaseModel):
     finished_at: datetime | None = None
     duration_seconds: float = 0.0
     collection_seconds: float = 0.0
-    scan_seconds: float = 0.0
     agent_seconds: float = 0.0
     tool_calls_total: int = 0
     tool_calls_agent: int = 0
@@ -172,7 +160,7 @@ class RunMetrics(BaseModel):
 
 
 class ReportSummary(BaseModel):
-    overall_risk: str  # highest severity found by the rules and scanner
+    overall_risk: str  # highest severity found by the rules
     executive_summary: str
     containers_total: int
     containers_running: int
@@ -180,8 +168,6 @@ class ReportSummary(BaseModel):
     networks_total: int
     volumes_total: int
     findings_by_severity: dict[str, int]
-    vulnerable_images: int
-    total_vulnerabilities: dict[str, int]
 
 
 class Report(BaseModel):
@@ -206,8 +192,7 @@ class Report(BaseModel):
     containers: list[ContainerRow]
     images: list[ImageRow]
     networks: list[NetworkRow]
-    findings: list[Finding]  # confirmed (rule + scanner), sorted
-    vulnerabilities: list[ImageVulnerabilitySummary]
+    findings: list[Finding]  # confirmed (rules), sorted
     prioritized: list[PrioritizedEntry]
     recommendations: list[str]
     limitations: list[str]

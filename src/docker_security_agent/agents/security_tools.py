@@ -13,7 +13,6 @@ toward the agent's tool-call budget, so a fetch loop still ends.
 from __future__ import annotations
 
 import re
-from typing import Any
 
 from agents import FunctionTool, function_tool
 
@@ -23,8 +22,6 @@ from docker_security_agent.mcp.shaping import (
     inspect_lines,
     shape_result,
     to_text,
-    trivy_finding_readable,
-    trivy_findings_text,
 )
 from docker_security_agent.schemas.reports import AgentFinding, ContainerSection
 
@@ -49,29 +46,12 @@ def _select_lines(lines: list[str], select: str) -> list[str]:
     return picked or [ln for ln, p in zip(lines, paths, strict=True) if want in p]
 
 
-def _select_findings(page: dict[str, Any], select: str) -> dict[str, Any]:
-    """Filter a findings_list page: ``package=NAME``, ``severity=LEVEL`` or an ID/text."""
-    key, _, value = select.partition("=")
-    key, value = key.strip().lower(), value.strip().lower()
-
-    def keep(raw: dict[str, Any]) -> bool:
-        f = trivy_finding_readable(raw)
-        if value and key in ("package", "severity"):
-            return str(f.get(key, "")).lower() == value
-        return select.strip().lower() in " ".join(str(v) for v in f.values()).lower()
-
-    return {**page, "findings": [f for f in page.get("findings") or [] if keep(f)]}
-
-
 def render_stored(stored: StoredOutput, select: str = "") -> str:
     """A stored result in its shaped form, optionally narrowed by ``select``."""
     docs = [i for i in stored.items if isinstance(i, dict)]
     if stored.tool.endswith("_inspect") and docs:
         lines = [line for d in docs for line in inspect_lines(d)]
         return "\n".join(_select_lines(lines, select) if select else lines)
-    if stored.tool == "findings_list" and docs:
-        page = _select_findings(docs[0], select) if select else docs[0]
-        return trivy_findings_text(page)
     shaped = shape_result(stored.tool, stored.items)
     text = to_text(shaped, 10**9)
     if select:
@@ -124,8 +104,8 @@ def build_harness_tools(
         Args:
             ref: The reference shown at the start of that result, e.g. "E7".
             select: Optional. For inspect results, a field path such as
-                "HostConfig.CapAdd" or "Mounts"; for findings_list results,
-                "package=openssl", "severity=CRITICAL" or a CVE ID. Empty = all.
+                "HostConfig.CapAdd" or "Mounts"; for other results, text to
+                look for. Empty = all.
         """
         args = {"ref": ref, "select": select}
         stored = store.get(ref)

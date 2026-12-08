@@ -4,6 +4,11 @@ Research date: 2026-10-08. Every claim below was checked against the project's s
 package metadata, or official documentation on that date. Items that could not be verified
 are marked **unverified**.
 
+> **Update 2026-12-08: image vulnerability scanning (Trivy / trivy-mcp) was removed from
+> the project.** The agent no longer had Trivy since prompt v14, and the deterministic image
+> scan was removed too. Section 2 and the Trivy rows in section 5 are kept as the record of
+> the original evaluation; they no longer describe the current setup (see section 6).
+
 ## Evaluation criteria
 
 1. Supported inspection tools
@@ -88,7 +93,7 @@ are marked **unverified**.
 
 ## 2. Vulnerability scanning
 
-### trivy-mcp (Aqua Security): **SELECTED**
+### trivy-mcp (Aqua Security): **SELECTED, later REMOVED (2026-12-08)**
 
 - Repo: https://github.com/aquasecurity/trivy-mcp (MIT, official Aqua project). Last
   commit reviewed: `076c9b4`, 2025-12-17.
@@ -171,7 +176,7 @@ These were checked against the live Docker Desktop host, not taken from document
 | Need | Choice |
 |---|---|
 | Docker inventory and inspection | docker-mcp-server 2.2.7, `DOCKER_MCP_SERVER_READONLY=1`, allow-list of 11 tools |
-| Image vulnerabilities | trivy-mcp (Trivy plugin), allow-list of 4 tools, scan targets validated against inventory |
+| Image vulnerabilities | **None** (Trivy removed 2026-12-08; image CVEs are not assessed) |
 | Daemon boundary | docker-socket-proxy, GET-only, loopback only |
 | Server management | Our own YAML registry and SDK tool filters (Docker MCP Toolkit deferred) |
 | Custom code | Policy and redaction wrapper only; no custom MCP server |

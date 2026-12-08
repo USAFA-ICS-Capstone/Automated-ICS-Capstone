@@ -10,7 +10,7 @@ from docker_security_agent.config import ConfigError, expand_env, load_settings
 def test_real_config_loads():
     s = load_settings()
     assert s.experiment.default_model in s.models
-    assert {"docker", "trivy"} <= set(s.mcp.servers)
+    assert set(s.mcp.servers) == {"docker", "nmap", "modbus"}  # no image scanner (Trivy)
     # The approved Docker tools must never include anything that executes or mutates.
     forbidden = {
         "container_exec",
@@ -23,7 +23,6 @@ def test_real_config_loads():
         "container_create",
     }
     assert not forbidden & set(s.mcp.servers["docker"].allowed_tools)
-    assert "scan_filesystem" not in s.mcp.servers["trivy"].allowed_tools
     assert s.mcp.docker_host.startswith("unix://")  # h4: the Docker socket, no proxy
 
 

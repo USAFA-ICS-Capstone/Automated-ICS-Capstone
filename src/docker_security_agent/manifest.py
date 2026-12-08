@@ -1,6 +1,6 @@
 """Run manifests: the immutable record of how one assessment run was configured.
 
-A manifest is frozen once the run's evidence is known (snapshot + scans) and
+A manifest is frozen once the run's evidence is known (the snapshot) and
 before the agent starts. It is written to ``outputs/<run_id>/manifest.json``
 (created once, then made read-only) and stored in the ``runs`` row together
 with two hashes:
@@ -12,9 +12,9 @@ with two hashes:
   ``config_sha256`` had the same experimental configuration.
 
 Everything outside ``experiment`` describes the run instance (ID, time, code
-commit) or how the evidence was acquired (live MCP servers, Docker endpoint,
-scan settings). Acquisition does not belong in the config hash because the
-deterministic evidence is pinned by ``snapshot_id`` + ``scan_ids``.
+commit) or how the evidence was acquired (live MCP servers, Docker endpoint).
+Acquisition does not belong in the config hash because the deterministic
+evidence is pinned by ``snapshot_id``.
 
 The JSON file is self-verifying: ``{"manifest": {...}, "manifest_sha256": ...}``.
 
@@ -39,7 +39,7 @@ from docker_security_agent.config import ConfigError, ModelProfile, Settings
 from docker_security_agent.memory.database import SCHEMA_VERSION
 from docker_security_agent.schemas.reports import AgentAssessment, DockerEndpointInfo, Report
 
-MANIFEST_VERSION = "2"  # 2: agent runs are MCP-only; no findings_in_prompt
+MANIFEST_VERSION = "3"  # 2: agent runs are MCP-only; 3: no image scans (scan_ids, scan removed)
 MANIFEST_FILENAME = "manifest.json"
 
 # The single agent role of this tool. The reference framework has several
@@ -64,7 +64,6 @@ class FrameworkInfo(_Frozen):
 
 class Evidence(_Frozen):
     snapshot_id: str
-    scan_ids: list[int]
 
 
 class RangeRef(_Frozen):
@@ -150,7 +149,6 @@ class Acquisition(_Frozen):
     mcp_servers: list[MCPServerRecord]
     argument_policy: dict[str, Any]
     redaction: dict[str, Any] = {}  # legacy: redaction was removed (harness h3)
-    scan: dict[str, Any]
 
 
 class RunManifest(_Frozen):
@@ -249,7 +247,6 @@ def build_manifest(
     profile: ModelProfile | None,
     named_session: bool,
     snapshot_id: str,
-    scan_ids: list[int],
     docker_endpoint: DockerEndpointInfo | None,
     range_baseline: RangeRef | None = None,
     range_check: RangeCheck | None = None,
@@ -273,7 +270,7 @@ def build_manifest(
             scenario_id=settings.experiment.scenario_id,
             objective=objective,
             range_baseline=range_baseline,
-            evidence=Evidence(snapshot_id=snapshot_id, scan_ids=sorted(scan_ids)),
+            evidence=Evidence(snapshot_id=snapshot_id),
             prompt_bundle=prompt_bundle(),
             schema_versions=schema_versions(),
             models=models,
@@ -305,7 +302,6 @@ def build_manifest(
             if live
             else [],
             argument_policy=settings.mcp.argument_policy.model_dump(mode="json") if live else {},
-            scan=settings.experiment.scan.model_dump(mode="json") if live else {},
         ),
     )
 

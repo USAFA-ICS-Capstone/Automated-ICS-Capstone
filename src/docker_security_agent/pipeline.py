@@ -4,32 +4,32 @@
 bottom gives the whole workflow:
 
     0. preflight      validate the model profile (capability check) and that
-                      Docker answers; install the Trivy plugin / DB if needed
+                      Docker answers
     1. record run     create the `runs` row (status=running)
     2. deterministic  connect MCP servers -> collect inventory snapshot
-       evidence       -> run deterministic rules -> scan images
+       evidence       -> run deterministic rules
     2b. manifest      freeze the immutable run manifest (config + pinned
                       evidence) -> outputs/<run_id>/manifest.json + SQLite
                       (with --range-baseline: the live range must first match
-                      the named baseline, else the run aborts before scanning)
+                      the named baseline, else the run aborts)
     3. agent          run DockerSecurityAssessmentAgent with the MCP tools
                       ONLY. It never sees step 2's results: it discovers the
                       environment itself and reports its own findings
-    4. persist        findings, scans, tool calls, metrics, reports -> SQLite
+    4. persist        findings, tool calls, metrics, reports -> SQLite
     5. reports        outputs/<run_id>/deterministic_report.{json,md} always;
                       agent_report.{json,md} with an agent
 
 The two reports are independent: nothing scores or checks the agent against
 the deterministic findings.
 
-Step 2 runs first because the agent's guard rails need it: the tool policy
-only lets Trivy scan images in the inventory. The agent itself gets none of it.
+Step 2 runs first so the manifest pins the evidence before the agent starts.
+The agent itself gets none of it.
 
 Modes
 -----
 * ``live``          - default; collects fresh evidence from Docker and runs
                       the agent.
-* ``deterministic`` - ``--no-agent``; rules + scanner only, no LLM.
+* ``deterministic`` - ``--no-agent``; rules only, no LLM.
 """
 
 from __future__ import annotations
@@ -81,9 +81,6 @@ from docker_security_agent.mcp.registry import (
     build_servers,
     check_docker_endpoint,
     connect,
-    download_trivy_db,
-    ensure_server_setup,
-    trivy_db_status,
 )
 from docker_security_agent.mcp.servers import GuardedMCPServer
 from docker_security_agent.memory.repository import AssessmentRepository
@@ -95,7 +92,6 @@ from docker_security_agent.reporting.agent_report import (
 )
 from docker_security_agent.reporting.generator import build_report, write_report
 from docker_security_agent.schemas.assets import InventorySnapshot
-from docker_security_agent.schemas.observations import ImageScanResult
 from docker_security_agent.schemas.reports import (
     AgentReport,
     DockerEndpointInfo,
@@ -105,8 +101,6 @@ from docker_security_agent.schemas.reports import (
     RunMetrics,
 )
 from docker_security_agent.security import rules
-from docker_security_agent.security.scanner import scan_images, trivy_version
-from docker_security_agent.security.vulnerability_parser import vulnerability_findings
 
 
 class AssessmentAborted(Exception):
@@ -117,12 +111,11 @@ class AssessmentAborted(Exception):
 class AssessOptions:
     model_profile: str | None = None  # None -> experiment.default_model
     use_agent: bool = True
-    scan: bool | None = None  # None -> experiment.scan.enabled
     session_name: str | None = None
     objective: str | None = None
     skip_model_check: bool = False
     progress: Callable[[str], None] | None = None
-    # Verify the range matches this named baseline before scanning (else abort).
+    # Verify the range matches this named baseline before the run (else abort).
     range_baseline: str | None = None
     notes: list[str] = field(default_factory=list)  # recorded in the run's errors
 
@@ -176,9 +169,9 @@ async def _prepare_model(settings: Settings, opts: AssessOptions) -> ModelBundle
 
 
 def _preflight_live(
-    settings: Settings, opts: AssessOptions, scanning: bool
+    settings: Settings, opts: AssessOptions
 ) -> tuple[list[str], DockerEndpointInfo]:
-    """Check that Docker answers, and the Trivy setup.
+    """Check that Docker answers.
 
     Returns non-fatal warnings and the endpoint recorded for the run.
     """
@@ -192,19 +185,6 @@ def _preflight_live(
         docker_host=endpoint.docker_host, docker_version=endpoint.docker_version
     )
     _say(opts, f"Docker {endpoint.docker_version} reachable at {settings.mcp.docker_host}")
-
-    scanner_cfg = settings.mcp.server_for_role("image_scanner")
-    if scanning and scanner_cfg:
-        setup = ensure_server_setup(scanner_cfg, install=True)
-        if setup.installed_now:
-            _say(opts, f"Installed MCP server '{setup.server}' ({setup.message})")
-        if not setup.ready:
-            warnings.append(f"Image scanning disabled: {setup.server}: {setup.message}")
-        elif not trivy_db_status():
-            _say(opts, "Downloading Trivy vulnerability database (first run, ~120 MB)...")
-            ok, msg = download_trivy_db()
-            if not ok:
-                warnings.append(f"Trivy DB download failed, scans may fail: {msg}")
     return warnings, info
 
 
@@ -217,7 +197,6 @@ async def run_assessment(settings: Settings, opts: AssessOptions) -> AssessResul
     # The SDK would otherwise try to upload traces to OpenAI (see agent.yaml).
     set_tracing_disabled(not settings.agent.tracing_enabled)
 
-    scanning = settings.experiment.scan.enabled if opts.scan is None else opts.scan
     mode = "live" if opts.use_agent else "deterministic"
     objective = (opts.objective or settings.experiment.objective).strip()
 
@@ -229,7 +208,7 @@ async def run_assessment(settings: Settings, opts: AssessOptions) -> AssessResul
         except (FileNotFoundError, ValueError) as exc:
             raise ConfigError(str(exc)) from exc
     bundle = await _prepare_model(settings, opts)
-    warnings, endpoint = _preflight_live(settings, opts, scanning)
+    warnings, endpoint = _preflight_live(settings, opts)
 
     # 1. record the run
     run_id = new_run_id()
@@ -290,7 +269,7 @@ async def run_assessment(settings: Settings, opts: AssessOptions) -> AssessResul
         )
         _say(opts, f"Range matches baseline '{baseline.name}'")
 
-    def freeze_manifest(snapshot_id: str, scan_ids: list[int]) -> None:
+    def freeze_manifest(snapshot_id: str) -> None:
         """Write the immutable run manifest once the evidence is pinned."""
         manifest = build_manifest(
             settings=settings,
@@ -300,7 +279,6 @@ async def run_assessment(settings: Settings, opts: AssessOptions) -> AssessResul
             profile=profile,
             named_session=bundle is not None and opts.session_name is not None,
             snapshot_id=snapshot_id,
-            scan_ids=scan_ids,
             docker_endpoint=endpoint,
             range_baseline=frozen.range_ref,
             range_check=frozen.range_check,
@@ -317,7 +295,7 @@ async def run_assessment(settings: Settings, opts: AssessOptions) -> AssessResul
         _say(opts, f"Manifest {doc['manifest_sha256'][:12]} (config {doc['config_sha256'][:12]})")
 
     try:
-        snapshot, scans, findings, outcome, server_infos = await _live_phase(
+        snapshot, findings, outcome, server_infos = await _live_phase(
             settings,
             opts,
             repo,
@@ -327,7 +305,6 @@ async def run_assessment(settings: Settings, opts: AssessOptions) -> AssessResul
             objective,
             run_id,
             session_id,
-            scanning,
             metrics,
             errors,
             freeze_manifest,
@@ -390,7 +367,6 @@ async def run_assessment(settings: Settings, opts: AssessOptions) -> AssessResul
             config_sha256=frozen.manifest.config_sha256() if frozen.manifest else None,
             snapshot=snapshot,
             findings=findings,
-            scans=scans,
             errors=errors,
             metrics=metrics,
         )
@@ -440,7 +416,7 @@ async def run_assessment(settings: Settings, opts: AssessOptions) -> AssessResul
 
 
 # ---------------------------------------------------------------------------
-# Live phase: MCP servers connected for collection, scanning and the agent
+# Live phase: MCP servers connected for collection and the agent
 # ---------------------------------------------------------------------------
 
 
@@ -454,14 +430,12 @@ async def _live_phase(
     objective,
     run_id,
     session_id,
-    scanning,
     metrics,
     errors,
     freeze_manifest,
     check_range,
 ):
-    roles = {"docker_inspection"} | ({"image_scanner"} if scanning or bundle else set())
-    servers = build_servers(settings, policy, recorder, roles=roles)
+    servers = build_servers(settings, policy, recorder, roles={"docker_inspection"})
     _say(opts, "Starting MCP servers: " + ", ".join(s.name for s in servers))
 
     async with connect(servers) as manager:
@@ -496,7 +470,6 @@ async def _live_phase(
         repo.save_snapshot(snapshot)
         repo.update_run(run_id, snapshot_id=snapshot.snapshot_id)
         check_range(snapshot)
-        policy.set_scan_targets(snapshot.image_references())
         metrics.collection_seconds = round(time.perf_counter() - t0, 2)
         _say(
             opts,
@@ -509,40 +482,12 @@ async def _live_phase(
         findings = rules.evaluate(snapshot, settings.rules)
         _say(opts, f"Deterministic rules produced {len(findings)} findings")
 
-        # 2c. image scans
-        scans: list[ImageScanResult] = []
-        scan_ids: list[int] = []
-        trivy = by_role.get("image_scanner")
-        if scanning and trivy is not None:
-            t0 = time.perf_counter()
-            scans = await scan_images(
-                trivy,
-                snapshot,
-                settings.experiment.scan,
-                progress=lambda i, n, name: _say(opts, f"Scanning image {i}/{n}: {name}"),
-            )
-            for scan in scans:
-                scan_ids.append(repo.save_scan(run_id, snapshot.snapshot_id, scan))
-                if scan.status != "ok":
-                    errors.append(f"scan {scan.image_ref}: {scan.error}")
-            metrics.scan_seconds = round(time.perf_counter() - t0, 2)
-            findings = findings + vulnerability_findings(
-                scans, snapshot, settings.rules.vulnerability_min_severity
-            )
-            findings.sort(key=lambda f: f.sort_key())
-            # The agent may scan exactly the images the answer key covers.
-            policy.set_scan_targets(_image_refs(snapshot, {s.image_id for s in scans}))
-        elif scanning:
-            errors.append("Image scanning requested but the Trivy MCP server is unavailable.")
-
-        # record server versions now that we can ask
+        # record server versions
         for info in infos:
             if info.role == "docker_inspection":
                 info.version = next((a for a in docker.config.args if "==" in a), "")
-            elif info.role == "image_scanner" and trivy is not None:
-                info.version = scans[0].scanner_version if scans else await trivy_version(trivy)
 
-        freeze_manifest(snapshot.snapshot_id, scan_ids)
+        freeze_manifest(snapshot.snapshot_id)
 
         # 3. agent (MCP servers still connected; it gets nothing from step 2)
         outcome = None
@@ -550,17 +495,7 @@ async def _live_phase(
             outcome = await _agent_phase(
                 settings, opts, bundle, recorder, active, snapshot, objective, run_id, session_id
             )
-    return snapshot, scans, findings, outcome, infos
-
-
-def _image_refs(snapshot: InventorySnapshot, image_ids: set[str]) -> set[str]:
-    """Every reference (ID, short ID, tag, digest) of the given images."""
-    refs: set[str] = set()
-    for img in snapshot.images:
-        if img.id in image_ids:
-            short = img.id.removeprefix("sha256:")
-            refs |= {img.id, short, short[:12], *img.tags, *img.digests}
-    return refs
+    return snapshot, findings, outcome, infos
 
 
 # ---------------------------------------------------------------------------
@@ -584,10 +519,9 @@ async def _agent_phase(
     # produced; the agent can fetch results back and records one section per
     # container; older results become reference stubs before each model call.
     store = EvidenceStore(run_id, settings.assessment_db_path)
-    # v14: the agent assesses configuration/isolation only. Withhold the image
-    # scanner (Trivy) so the model never sees or calls scan_image/findings_list;
-    # it gets Docker inspection tools + the harness tools only.
-    agent_servers = [s for s in mcp_servers if s.config.role != "image_scanner"]
+    # The agent assesses configuration/isolation only: Docker inspection tools +
+    # the harness tools.
+    agent_servers = list(mcp_servers)
     for server in agent_servers:
         server.evidence = store
     try:

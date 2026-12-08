@@ -22,7 +22,6 @@ Without a database path (tests) the store is in memory only.
 from __future__ import annotations
 
 import json
-import re
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -53,11 +52,8 @@ def _image_names(ref: str) -> set[str]:
     return {ref, ref.removesuffix(":latest")} if ref.endswith(":latest") else {ref, ref + ":latest"}
 
 
-_VULN_ID_RE = re.compile(r"\b(?:CVE-\d{4}-\d{4,}|GHSA(?:-[0-9a-z]{4}){3})\b", re.IGNORECASE)
-
-
 def _same_image(target: str, images: set[str]) -> bool:
-    """A scan target (tag, or full/short image ID) names one of these images."""
+    """An image reference (tag, or full/short image ID) names one of these images."""
     t = target.strip().lower().removeprefix("sha256:")
     if not t:
         return False
@@ -150,15 +146,6 @@ class EvidenceStore:
     def _subject(self, tool: str, arguments: dict[str, Any]) -> str:
         if tool in ("container_inspect", "image_inspect", "network_inspect", "volume_inspect"):
             return str(arguments.get("id_or_name") or arguments.get("name") or "")
-        if tool == "scan_image":
-            return str(arguments.get("target") or "")
-        if tool == "findings_list":  # the image the batch was scanned from
-            batch = arguments.get("batchID")
-            for out in self.outputs.values():
-                if out.tool == "scan_image" and any(
-                    isinstance(i, dict) and i.get("batch_id") == batch for i in out.items
-                ):
-                    return out.subject
         return ""
 
     # ---- the agent's plan ---------------------------------------------------
@@ -207,24 +194,6 @@ class EvidenceStore:
                         images.setdefault(name, set()).add(image_id)
         return images
 
-    def scan_ids_for(self, container: str) -> set[str] | None:
-        """CVE/GHSA IDs in the Trivy findings_list results of this container's image.
-
-        None when no findings_list result for its image is stored (nothing to check
-        against). Used by record_container_section's write-time check (h5).
-        """
-        images = self._container_images().get(container.strip().lstrip("/").lower())
-        if not images:
-            return None
-        pages = [
-            out
-            for out in self.outputs.values()
-            if out.tool == "findings_list" and _same_image(out.subject, images)
-        ]
-        if not pages:
-            return None
-        return {m.upper() for out in pages for m in _VULN_ID_RE.findall(json.dumps(out.items))}
-
     def section_for(self, stored: StoredOutput) -> str | None:
         """Name of the written section that covers this result, if any."""
         subject = stored.subject.strip().lstrip("/").lower()
@@ -232,7 +201,7 @@ class EvidenceStore:
             return None
         if subject in self.sections:
             return self.sections[subject].resource_name
-        if stored.tool in ("scan_image", "findings_list", "image_inspect"):
+        if stored.tool == "image_inspect":
             for container, images in self._container_images().items():
                 if container in self.sections and _same_image(subject, images):
                     return self.sections[container].resource_name

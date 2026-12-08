@@ -20,7 +20,7 @@ this machine, what was decided, and why.
 
 The agent does not need to join GRFICS's networks to assess it. It works only
 from Docker metadata (containers, images, networks, mounts, capabilities),
-read through the read-only socket proxy, plus Trivy scans of the images. Any
+read through the read-only socket proxy. Any
 lab running on the same Docker engine is visible to it.
 
 Joining GRFICS networks (`deploy/agent/compose.grfics.example.yml`) is only
@@ -33,8 +33,7 @@ Mac
      ├─ GRFICS lab (simulation, plc, EWS, HMI, kali, router, caldera)
      ├─ docker-audit-socket-proxy ...... GET/HEAD only, 403 for writes
      └─ agent (host .venv, or the docker-audit-agent container)
-          ├─ docker-mcp-server  (stdio) ──► proxy ──► Docker API
-          └─ trivy mcp          (stdio) ──► proxy ──► image contents
+          └─ docker-mcp-server  (stdio) ──► proxy ──► Docker API
 ```
 
 ## 3. Clearing the engine before the baseline
@@ -180,20 +179,17 @@ records it.
 ```bash
 deploy/grfics/range.sh reset clean-v1                    # needs GRFICS_DIR set
 uv run docker-audit inventory                            # sees the GRFICS containers?
-uv run docker-audit assess --no-agent --range-baseline clean-v1        # rules + Trivy only
+uv run docker-audit assess --no-agent --range-baseline clean-v1        # rules only
 uv run docker-audit assess --model local-qwen --range-baseline clean-v1
 uv run docker-audit runs
 ```
-
-The first run scans every GRFICS image with Trivy, which takes several
-minutes. Later runs reuse the cache.
 
 Output (on the Mac, in this repo):
 
 | Path | Contents |
 |---|---|
 | `outputs/run-<date>-<time>-<id>/agent_report.md` | What the agent found by itself (since prompt v4) |
-| `outputs/run-.../deterministic_report.md` | What the rules and Trivy found (no AI) |
+| `outputs/run-.../deterministic_report.md` | What the rules found (no AI) |
 | `outputs/run-.../comparison.md` | What the agent found and **missed**, with scores |
 | `outputs/run-.../*.json` | The same three reports, machine-readable |
 | `outputs/run-.../manifest.json` | Read-only run configuration, evidence and baseline |

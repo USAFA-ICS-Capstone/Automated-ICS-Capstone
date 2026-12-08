@@ -43,11 +43,9 @@ def test_parse_image_digest_and_user():
     assert img.user == "1000"
 
 
-def test_snapshot_membership_and_references(snapshot):
+def test_snapshot_membership(snapshot):
     ics = next(n for n in snapshot.networks if n.name == "b-ics-net")
     assert ics.containers == ["EWS", "plc", "router", "simulation"]
-    refs = snapshot.image_references()
-    assert "fortiphyd/grfics-plc:latest" in refs
     assert snapshot.used_image_ids()
 
 

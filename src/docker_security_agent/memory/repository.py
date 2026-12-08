@@ -5,7 +5,7 @@ and never write SQL. Every method commits immediately, so a run that crashes
 half-way still leaves a consistent, inspectable trail (status ``running`` or
 ``failed`` plus whatever was collected).
 
-Historical data is clearly *historical*: every finding and scan is tied to the
+Historical data is clearly *historical*: every finding is tied to the
 run and snapshot it came from, and nothing here ever merges old findings into
 a new run.
 """
@@ -21,10 +21,7 @@ from typing import Any
 from docker_security_agent.memory.database import connect
 from docker_security_agent.schemas.assets import InventorySnapshot
 from docker_security_agent.schemas.findings import Finding
-from docker_security_agent.schemas.observations import (
-    ImageScanResult,
-    ToolCallRecord,
-)
+from docker_security_agent.schemas.observations import ToolCallRecord
 from docker_security_agent.schemas.reports import AgentReport, Report
 
 
@@ -167,53 +164,6 @@ class AssessmentRepository:
             ),
         )
         self.conn.commit()
-
-    # ------------------------------------------------------------------ scans
-
-    def save_scan(self, run_id: str, snapshot_id: str, scan: ImageScanResult) -> int:
-        cur = self.conn.execute(
-            """INSERT INTO scans (run_id, snapshot_id, image_id, image_ref, digest, scanner,
-                   scanner_version, status, error, scanned_at, duration_seconds, counts_json)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                run_id,
-                snapshot_id,
-                scan.image_id,
-                scan.image_ref,
-                scan.digest,
-                scan.scanner,
-                scan.scanner_version,
-                scan.status,
-                scan.error,
-                scan.scanned_at.isoformat(),
-                scan.duration_seconds,
-                _dumps(scan.counts),
-            ),
-        )
-        scan_id = cur.lastrowid
-        self.conn.executemany(
-            """INSERT INTO vulnerabilities (scan_id, vuln_id, package, installed_version,
-                   fixed_version, has_fix, severity, artifact_type, target, finding_key)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            [
-                (
-                    scan_id,
-                    v.vuln_id,
-                    v.package,
-                    v.installed_version,
-                    v.fixed_version,
-                    int(v.has_fix),
-                    v.severity,
-                    v.artifact_type,
-                    v.target,
-                    v.finding_key,
-                )
-                for v in scan.vulnerabilities
-            ],
-        )
-        self.conn.commit()
-        assert scan_id is not None
-        return scan_id
 
     # --------------------------------------------------------------- findings
 

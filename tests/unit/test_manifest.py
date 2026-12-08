@@ -23,7 +23,6 @@ def _manifest(settings, run_id="run-1", **overrides):
         profile=None,
         named_session=False,
         snapshot_id="snap-1",
-        scan_ids=[3, 1, 2],
         docker_endpoint=None,
     )
     args.update(overrides)
@@ -34,7 +33,7 @@ def test_config_hash_covers_experiment_not_run_identity_or_acquisition(settings)
     endpoint = DockerEndpointInfo(docker_host="unix:///var/run/docker.sock")
     a = _manifest(settings)
     b = _manifest(settings, run_id="run-2", mode="live", docker_endpoint=endpoint)
-    assert a.experiment.evidence.scan_ids == [1, 2, 3]
+    assert a.experiment.evidence.snapshot_id == "snap-1"
     assert a.config_sha256() == b.config_sha256()
     assert a.manifest_sha256() != b.manifest_sha256()
 
@@ -56,7 +55,7 @@ def test_manifest_file_is_write_once_and_tamper_evident(settings, tmp_path):
     assert parse_manifest_document(path.read_text()) == m
 
     doc = json.loads(path.read_text())
-    doc["manifest"]["experiment"]["evidence"]["scan_ids"] = [1]
+    doc["manifest"]["experiment"]["evidence"]["snapshot_id"] = "snap-tampered"
     with pytest.raises(ConfigError, match="modified after the run"):
         parse_manifest_document(json.dumps(doc))
     with pytest.raises(ConfigError, match="not a valid run manifest"):

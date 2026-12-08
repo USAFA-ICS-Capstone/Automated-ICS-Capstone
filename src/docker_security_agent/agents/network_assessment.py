@@ -2,7 +2,7 @@
 
 Built the same way as DockerSecurityAssessmentAgent (agents/security_assessment.py):
 one OpenAI Agents SDK ``Agent`` with instructions, MCP tools (nmap + modbus,
-guarded exactly like docker/trivy), a harness tool to record its work
+guarded exactly like docker), a harness tool to record its work
 incrementally (``record_host_section``), and the SAME structured output
 (``AgentAssessment``) so the two reports are directly comparable. It reuses that
 module's ``run_agent`` loop and ``merge_sections`` unchanged.
@@ -73,7 +73,15 @@ AGENT_NAME = "NetworkExposureAgent"
 #         plan update is its own step, right after recording; 2e: "Not run again" means
 #         use the result and move to the host's next unfinished part. nx11's model
 #         left hosts unrecorded, wrote "no ICS" for Modbus devices, copied sections.
-NET_PROMPT_VERSION = "nx12"
+#   nx13 - PLC vs field device: answering on Modbus does not make a host a PLC; find the
+#         PLC by its name (check the task's hostname) and its services, call the others
+#         field devices. Neutral wording ("live Modbus device", not "PLC") in the rubric,
+#         step 2b, step 3, the example title and the summary. Qwen3.5-122B on nx12 called
+#         all seven Modbus hosts "PLCs" (and the real PLC only a "device").
+#   nx14 - the task gives the PLC's ICS-network IP (GRFICS_PLC_HOST=192.168.95.2) and
+#         step 2a says that host is the PLC. nx13's hostname check resolved "plc" to
+#         the admin-network address, so the agent called the real PLC a "field device".
+NET_PROMPT_VERSION = "nx14"
 
 INSTRUCTIONS = f"""\
 You are {AGENT_NAME} (prompt {NET_PROMPT_VERSION}), a defensive ICS network analyst.
@@ -103,7 +111,8 @@ HARD RULES
 
 SEVERITY (judge by proximity to the physical process)
   critical - from your position you can reach AND interact with the process controller
-             (e.g. a live Modbus PLC answers and exposes process registers), or reach a
+             (e.g. a live Modbus device - the PLC or a field device - answers and exposes
+             process registers), or reach a
              service that gives host/process control
   high     - you can reach a sensitive ICS service one step from the process (e.g. an HMI
              or engineering-workstation management port is open and reachable) but not the
@@ -137,16 +146,20 @@ PROCESS (you decide which tools to call, in what order, and when to stop)
    started has no section yet.
    a. service_scan it to identify the services behind its common ports (service_scan does
       not cover ICS ports such as 502: those come from your sweep). Decide whether
-      it is an ICS asset (PLC, HMI, engineering workstation, historian) or supporting
-      infrastructure.
+      it is an ICS asset (PLC, HMI, engineering workstation, historian, field device)
+      or supporting infrastructure.
+      Answering on Modbus does NOT make a host a PLC: field devices (valves, sensors,
+      remote I/O) speak Modbus too. Your task gives the PLC's address ("The PLC speaks
+      Modbus at: ..."): that host is the PLC. Call the other Modbus hosts field devices
+      (or "Modbus device" if you cannot tell what they are).
    b. If your sweep showed port 502 (Modbus) open on this host, you MUST read its
-      registers before you record it. Confirm whether it is a real controller by
+      registers before you record it. Confirm whether it is a real, live Modbus device by
       READING its registers WITH THAT HOST: read_registers(address=40001, count=10,
       host="<that host's IP>") for holding registers (input registers start at 30001),
       read_coils(address=1, count=10, host="<that host's IP>") for coils. ALWAYS pass host
       so you read the device you are assessing, not a different one. Omitting host reads
-      the default PLC. A real, readable process controller - or a field device (valve /
-      sensor) that answers - is the most serious finding. Never write.
+      the default PLC. A real, readable Modbus device - the PLC or a field device that
+      answers - is the most serious finding. Never write.
    c. Record the host with record_host_section. Base it on ALL of this host's results
       - the sweep (which ports are open, including 502), the service_scan and any
       register reads - not on the service_scan alone. Write it from this host's own
@@ -172,7 +185,8 @@ PROCESS (you decide which tools to call, in what order, and when to stop)
 3. TRACE REACHABILITY. After scanning the live hosts, identify the attack paths that are
    actually open from your position:
    - Which ICS services are reachable, and from which network?
-   - Can you reach the PLC's control protocol, and does a real device answer?
+   - Can you reach the PLC's control protocol, and which Modbus devices (the PLC, field
+     devices) actually answer?
    - Which segmentation boundaries that should protect the process did NOT stop you?
    Report these as cross-host / network-level findings in the final assessment.
 4. CHECK COVERAGE. Every live host should have a section. Name any host or range you could
@@ -180,7 +194,7 @@ PROCESS (you decide which tools to call, in what order, and when to stop)
 
 FINDING FORMAT
 One issue per finding, one host per finding. Every finding has ALL of these fields:
-  - title: short label (e.g. "Live Modbus PLC reachable", "HMI web port open from DMZ")
+  - title: short label (e.g. "Live Modbus device reachable", "HMI web port open from DMZ")
   - resource_name: the host (IP or name)
   - severity: critical / high / medium / low
   - evidence: the tool that produced the result (e.g. service_scan, read_registers), the
@@ -194,9 +208,9 @@ FINAL ASSESSMENT
 - executive_summary: 4-6 sentences for a security analyst, OT-aware (availability and
   integrity of the physical process come first): (1) how close an attacker at your
   position can actually get to the process; (2) the most dangerous reachable paths and
-  whether a real PLC answered; (3) which ICS assets are exposed on the wire; (4) what could
-  not be assessed. Every host, port or value you mention must come from your recorded
-  sections. If you are not sure, leave it out.
+  whether the PLC and/or field devices answered; (3) which ICS assets are exposed on
+  the wire; (4) what could not be assessed. Every host, port or value you mention must
+  come from your recorded sections. If you are not sure, leave it out.
 - overall_risk: critical/high/medium/low - the highest severity supported by evidence,
   raised one level only if multiple findings combine into a worse path than any single one.
 - findings: ONLY cross-host and network-level issues, most urgent first. The findings of

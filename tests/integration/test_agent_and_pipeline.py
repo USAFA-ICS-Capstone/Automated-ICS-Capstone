@@ -75,13 +75,12 @@ SOCKET = _finding(
     severity="critical",
 )
 ROUTER_CAPS = _finding("router", "Router has NET_RAW", "HostConfig.CapAdd", "NET_RAW")
-SIM_CVE = _finding(
+SIM_ROOT = _finding(
     "simulation",
-    "Vulnerable pcre2",
-    "",
+    "Runs as root",
+    "Config.User",
     "",
     severity="medium",
-    tool="findings_list",
 )
 GHOST = _finding("ghost-container", "Invented", "HostConfig.Privileged", "true")
 
@@ -269,7 +268,6 @@ def pipeline_env(fake_mcp_settings, monkeypatch):
             docker_host=s.mcp.docker_host, reachable=True, docker_version="29.7.2"
         ),
     )
-    monkeypatch.setattr(pipeline, "trivy_db_status", lambda: {"UpdatedAt": "fixture"})
     holder = {}
 
     async def fake_prepare(settings, opts):
@@ -284,20 +282,19 @@ async def test_full_live_pipeline_with_fakes(pipeline_env):
     holder["model"] = ScriptedModel(
         [
             [function_call("container_inspect", {"id_or_name": "simulation"}, call_id="c1")],
-            # prompt v14: the agent has no image scanner (Trivy is withheld), so
-            # it only inspects Docker configuration
+            # the agent only inspects Docker configuration (no image scanner)
             [function_call("container_inspect", {"id_or_name": "router"}, call_id="c2")],
-            [assistant_message(_final_json(SOCKET, ROUTER_CAPS, SIM_CVE, GHOST))],
+            [assistant_message(_final_json(SOCKET, ROUTER_CAPS, SIM_ROOT, GHOST))],
         ]
     )
-    settings.experiment.scan.max_images = 3
 
     result = await run_assessment(settings, AssessOptions(model_profile="scripted"))
 
     assert result.status == "completed"
     # deterministic report: no agent content
     r = result.report
-    assert r.summary.overall_risk == "critical" and len(r.vulnerabilities) == 3
+    assert r.summary.overall_risk == "critical"
+    assert not any(f.source == "scanner" for f in r.findings)  # no image scanning
     assert result.md_path.name == "deterministic_report.md" and result.md_path.exists()
     assert (result.md_path.parent / "deterministic_report.json").exists()
 
@@ -322,8 +319,8 @@ async def test_full_live_pipeline_with_fakes(pipeline_env):
         ("docker", "container_inspect", "ok"),
         ("docker", "container_inspect", "ok"),
     ]
-    # v14: Trivy is never offered to the agent, so no agent-phase call reaches it
-    assert not any(c["server"] == "trivy" for c in calls if c["phase"] == "agent")
+    # only the Docker inspection server exists in Phase 1
+    assert {c["server"] for c in calls} <= {"docker", "harness"}
     assert repo.load_report(result.run_id).run_id == result.run_id
     assert repo.load_agent_report(result.run_id).findings[0].title == "Docker socket mounted"
     repo.close()
@@ -334,7 +331,7 @@ async def test_docker_endpoint_is_recorded(pipeline_env):
     settings, _ = pipeline_env
     progress: list[str] = []
     result = await run_assessment(
-        settings, AssessOptions(use_agent=False, scan=False, progress=progress.append)
+        settings, AssessOptions(use_agent=False, progress=progress.append)
     )
     ep = result.report.docker_endpoint
     assert (ep.docker_host, ep.docker_version) == (settings.mcp.docker_host, "29.7.2")
@@ -361,7 +358,7 @@ async def test_unreachable_docker_aborts_before_a_run_is_recorded(pipeline_env, 
         ),
     )
     with pytest.raises(AssessmentAborted, match="Cannot reach Docker"):
-        await run_assessment(settings, AssessOptions(use_agent=False, scan=False))
+        await run_assessment(settings, AssessOptions(use_agent=False))
     repo = AssessmentRepository(settings.assessment_db_path)
     assert repo.list_runs() == []
     repo.close()
@@ -377,7 +374,7 @@ async def test_endpoint_survives_a_failed_run(pipeline_env, monkeypatch):
 
     monkeypatch.setattr(pipeline, "build_servers", broken)
     with pytest.raises(RuntimeError):
-        await run_assessment(settings, AssessOptions(use_agent=False, scan=False))
+        await run_assessment(settings, AssessOptions(use_agent=False))
 
     repo = AssessmentRepository(settings.assessment_db_path)
     [row] = repo.list_runs()
@@ -390,7 +387,7 @@ async def test_endpoint_survives_a_failed_run(pipeline_env, monkeypatch):
 async def test_failed_agent_still_produces_report(pipeline_env):
     settings, holder = pipeline_env
     holder["model"] = ScriptedModel([RuntimeError("model server crashed")])
-    result = await run_assessment(settings, AssessOptions(model_profile="scripted", scan=False))
+    result = await run_assessment(settings, AssessOptions(model_profile="scripted"))
     assert result.status == "completed_with_errors"
     assert result.report.findings  # deterministic evidence survives
     assert result.agent_report.agent_status == "error" and result.agent_report.findings == []
@@ -414,7 +411,6 @@ def _scripted_run(holder):
 
 async def test_live_run_writes_immutable_manifest(pipeline_env):
     settings, holder = pipeline_env
-    settings.experiment.scan.max_images = 2
     _scripted_run(holder)
 
     result = await run_assessment(settings, AssessOptions(model_profile="scripted"))
@@ -429,7 +425,7 @@ async def test_live_run_writes_immutable_manifest(pipeline_env):
     exp = m["experiment"]
     assert exp["scenario_id"] == settings.experiment.scenario_id
     assert exp["evidence"]["snapshot_id"] == result.report.snapshot_id
-    assert exp["prompt_bundle"]["version"] == "v15"
+    assert exp["prompt_bundle"]["version"] == "v16"
     assert exp["prompt_bundle"]["harness_version"] == "h6"
     assert exp["agent"]["keep_recent_tool_outputs"] == 8
     assert exp["schema_versions"]["db_schema_version"] >= 4
@@ -441,16 +437,13 @@ async def test_live_run_writes_immutable_manifest(pipeline_env):
     assert m["acquisition"]["mode"] == "live"
     assert m["acquisition"]["docker_endpoint"]["docker_version"] == "29.7.2"
 
-    # SQLite: same hashes, and the pinned scans are exactly the ones this run saved
+    # SQLite: same hashes; the evidence is pinned by the snapshot only (no image scans)
     repo = AssessmentRepository(settings.assessment_db_path)
     run = repo.get_run(result.run_id)
     assert run["manifest_sha256"] == doc["manifest_sha256"] == result.report.manifest_sha256
     assert run["config_sha256"] == doc["config_sha256"] == result.report.config_sha256
-    saved = [
-        r["scan_id"]
-        for r in repo.conn.execute("SELECT scan_id FROM scans WHERE run_id = ?", (result.run_id,))
-    ]
-    assert exp["evidence"]["scan_ids"] == sorted(saved) and len(saved) == 2
+    assert exp["evidence"] == {"snapshot_id": result.report.snapshot_id}
+    assert "scan" not in m["acquisition"]
     with pytest.raises(ValueError):  # write-once
         repo.save_manifest(result.run_id, "{}", "x", "y")
     # h2: the agent's container_list result is stored in full under E1
@@ -476,7 +469,7 @@ async def test_range_baseline_is_checked_and_recorded_in_manifest(pipeline_env):
     baseline = record_baseline(settings.data_dir, "clean", build_snapshot(settings))
 
     result = await run_assessment(
-        settings, AssessOptions(use_agent=False, scan=False, range_baseline="clean")
+        settings, AssessOptions(use_agent=False, range_baseline="clean")
     )
     m = json.loads(result.manifest_path.read_text())["manifest"]
     assert m["experiment"]["range_baseline"] == {
@@ -487,7 +480,7 @@ async def test_range_baseline_is_checked_and_recorded_in_manifest(pipeline_env):
     assert m["acquisition"]["range_check"]["verified_at"]
 
 
-async def test_range_mismatch_aborts_before_scanning(pipeline_env):
+async def test_range_mismatch_aborts_before_the_run(pipeline_env):
     from docker_security_agent.inventory.baseline import record_baseline
     from docker_security_agent.pipeline import AssessmentAborted
 
@@ -505,7 +498,7 @@ async def test_range_mismatch_aborts_before_scanning(pipeline_env):
     [row] = repo.list_runs()
     calls = repo.load_tool_calls(row["run_id"])
     assert row["status"] == "failed"
-    assert not any(c["tool"] == "scan_image" for c in calls)
+    assert not any(c["phase"] == "agent" for c in calls)
     assert repo.get_run(row["run_id"])["manifest_sha256"] is None
     repo.close()
     verifications = settings.data_dir / "range-baselines" / "without-kali" / "verifications"

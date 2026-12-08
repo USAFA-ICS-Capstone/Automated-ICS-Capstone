@@ -2,8 +2,7 @@
 
 Commands
 --------
-  doctor               validate config, Docker, MCP servers, Trivy DB, default model
-  setup                one-time setup: install trivy-mcp plugin, download Trivy DB
+  doctor               validate config, Docker, MCP servers, default model
   models               list model profiles and their capability status
   models --provider ollama   discover installed Ollama models (+ tool support)
   mcp check            start each MCP server, compare its tools with the allow-list
@@ -61,7 +60,7 @@ def _ok(flag: bool) -> str:
 
 
 # ---------------------------------------------------------------------------
-# doctor / setup
+# doctor
 # ---------------------------------------------------------------------------
 
 
@@ -71,11 +70,7 @@ def doctor(
 ) -> None:
     """Validate configuration and every dependency, without changing anything."""
     from docker_security_agent.llm.capabilities import check_profile
-    from docker_security_agent.mcp.registry import (
-        check_docker_endpoint,
-        ensure_server_setup,
-        trivy_db_status,
-    )
+    from docker_security_agent.mcp.registry import check_docker_endpoint, check_server_command
 
     settings = _settings()
     problems = 0
@@ -98,23 +93,13 @@ def doctor(
     problems += not ep.ok
 
     for cfg in settings.mcp.enabled_servers():
-        st = ensure_server_setup(cfg, install=False)
+        st = check_server_command(cfg)
         table.add_row(
             f"MCP server '{cfg.name}'",
             _ok(st.ready),
             f"{cfg.command} {' '.join(cfg.args)} — {st.message}",
         )
         problems += not st.ready
-
-    db = trivy_db_status()
-    table.add_row(
-        "Trivy vulnerability DB",
-        _ok(bool(db)),
-        f"trivy {db.get('trivy_version', '?')}, updated {db.get('UpdatedAt', '?')}"
-        if db
-        else "not downloaded — run `docker-audit setup`",
-    )
-    problems += not db
 
     profile = settings.get_profile(None)
     rep = asyncio.run(check_profile(profile, probe=probe))
@@ -136,37 +121,6 @@ def doctor(
         console.print(f"[yellow]{problems} problem(s) found.[/yellow]")
         raise typer.Exit(1)
     console.print("[green]All checks passed.[/green]")
-
-
-@app.command()
-def setup(
-    skip_db: Annotated[bool, typer.Option(help="Do not download the Trivy DB")] = False,
-) -> None:
-    """One-time setup: install MCP server plugins (trivy-mcp) and the Trivy DB."""
-    from docker_security_agent.mcp.registry import (
-        check_docker_endpoint,
-        download_trivy_db,
-        ensure_server_setup,
-        trivy_db_status,
-    )
-
-    settings = _settings()
-    for cfg in settings.mcp.enabled_servers():
-        st = ensure_server_setup(cfg, install=True)
-        console.print(f"MCP server [bold]{cfg.name}[/bold]: {_ok(st.ready)} {st.message}")
-
-    if not skip_db:
-        if trivy_db_status():
-            console.print("Trivy DB: [green]present[/green] (refreshing)")
-        with console.status("Downloading Trivy vulnerability DB..."):
-            ok, msg = download_trivy_db()
-        console.print(f"Trivy DB download: {_ok(ok)} {msg if not ok else ''}")
-
-    ep = check_docker_endpoint(settings)
-    if not ep.ok:
-        console.print("[yellow]" + "; ".join(ep.problems) + "[/yellow]")
-    else:
-        console.print(f"Docker: [green]OK[/green] ({ep.docker_host})")
 
 
 # ---------------------------------------------------------------------------
@@ -459,8 +413,7 @@ def inventory(
 @app.command()
 def assess(
     model: Annotated[str | None, typer.Option(help="Model profile from config/models.yaml")] = None,
-    no_agent: Annotated[bool, typer.Option("--no-agent", help="Rules + scanner only")] = False,
-    no_scan: Annotated[bool, typer.Option("--no-scan", help="Skip Trivy image scans")] = False,
+    no_agent: Annotated[bool, typer.Option("--no-agent", help="Deterministic rules only")] = False,
     session: Annotated[str | None, typer.Option(help="Continue a named agent session")] = None,
     objective: Annotated[str | None, typer.Option(help="Override the objective")] = None,
     skip_model_check: Annotated[bool, typer.Option(help="Skip capability preflight")] = False,
@@ -494,7 +447,6 @@ def assess(
         opts = AssessOptions(
             model_profile=model,
             use_agent=not no_agent,
-            scan=False if no_scan else None,
             session_name=session,
             objective=objective,
             skip_model_check=skip_model_check,

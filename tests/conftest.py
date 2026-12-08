@@ -39,22 +39,20 @@ def snapshot(settings: Settings) -> InventorySnapshot:
 
 @pytest.fixture
 def fake_mcp_settings(settings: Settings, tmp_path: Path) -> Settings:
-    """Point both MCP servers at the fake stdio server (no Docker/Trivy needed)."""
+    """Point the docker MCP server at the fake stdio server (no Docker needed)."""
     script = str(FIXTURES / "fake_mcp_server.py")
     call_log = tmp_path / "mcp_calls.jsonl"
-    # Phase-1 integration tests cover the docker/trivy stdio path only. The
-    # Phase-2 verify servers (nmap/modbus, real `uv --directory` commands) are
+    # Phase-1 integration tests cover the docker stdio path only. The
+    # Phase-2 servers (nmap/modbus, real `uv --directory` commands) are
     # exercised by their own unit tests, so disable them here.
     for phase2 in ("nmap", "modbus"):
         if phase2 in settings.mcp.servers:
             settings.mcp.servers[phase2].enabled = False
-    for name, kind in (("docker", "docker"), ("trivy", "trivy")):
-        cfg = settings.mcp.servers[name]
-        cfg.command = sys.executable
-        cfg.args = [script, kind]
-        cfg.env = {**cfg.env, "FAKE_MCP_CALL_LOG": str(call_log)}
-        cfg.client_session_timeout_seconds = 30
-        cfg.setup = None
+    cfg = settings.mcp.servers["docker"]
+    cfg.command = sys.executable
+    cfg.args = [script, "docker"]
+    cfg.env = {**cfg.env, "FAKE_MCP_CALL_LOG": str(call_log)}
+    cfg.client_session_timeout_seconds = 30
     # Allow-list for the fake docker server mirrors the real config, minus
     # tools the fake does not implement.
     settings.mcp.servers["docker"].allowed_tools = [

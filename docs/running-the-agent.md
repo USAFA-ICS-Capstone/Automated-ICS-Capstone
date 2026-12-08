@@ -36,7 +36,7 @@ Paths on the Mac assume this layout:
 
 ## What a run does
 
-1. The deterministic checks (20 rules + Trivy) assess the lab, with no AI. The
+1. The deterministic checks (20 configuration rules) assess the lab, with no AI. The
    agent never sees their results.
 2. The agent (`DockerSecurityAssessmentAgent`, prompt v13, harness h5) gets only the
    objective and its approved MCP tools. It decides what to inspect and scan,
@@ -134,8 +134,6 @@ Skip anything already done on this machine.
 | Python environment (for `range.sh` and the step 5 check) | `uv sync` | `ls .venv/bin/docker-audit` |
 | Docker Desktop shares no Mac folders | See [Containment and recovery](#containment-and-recovery) | the mount test there says `mounts denied` |
 | Agent image | `deploy/agent/build.sh` (again after any change to `src/` or `config/`: config is built into the image) | `docker images \| grep docker-audit-agent` |
-| Trivy DB in the agent's volume | `deploy/agent/run.sh setup` | `deploy/agent/run.sh doctor` shows the Trivy DB as OK |
-| Trivy Java DB (needed for Java images such as Caldera) | `docker compose -f deploy/agent/compose.yml run --rm --entrypoint trivy agent image --download-java-db-only` | no `failed to scan project` errors in step 9 |
 | GRFICS images | in `GRFICSv3/`: `docker compose -f docker-compose.yml -f ../Automated-ICS-Capstone/deploy/grfics/docker-compose.macos.yml pull` | `docker images \| grep fortiphyd` shows 7 images |
 | Clean baseline | `deploy/grfics/range.sh save clean-v2` (lab running and healthy, nothing changed yet) | `data/range-baselines/clean-v2/` exists |
 | vLLM settings | `cp .env.example .env`, then set the three lines below | `grep VLLM_ .env` |
@@ -302,7 +300,7 @@ If it reports differences instead, stop and see [Troubleshooting](#troubleshooti
 deploy/agent/run.sh doctor --probe
 ```
 
-Configuration, Docker, both MCP servers and the Trivy DB must be OK. `doctor` checks the *default* model (`default_model: local-qwen` in
+Configuration, Docker and the MCP servers must be OK. `doctor` checks the *default* model (`default_model: local-qwen` in
 `config/experiment.yaml`), which runs on the Mac's Ollama; if Ollama is not
 running that row fails, and it can be ignored for vLLM runs: step 5 already
 checked `local-vllm`.
@@ -324,7 +322,7 @@ caffeinate -i deploy/agent/run.sh assess --model local-vllm --range-baseline cle
 - `--range-baseline clean-v2` makes the run abort if the lab differs from the
   baseline, and records the baseline in the run's manifest. Always pass it for
   runs you will report: without it the manifest has no range check.
-- The deterministic part (inventory, rules, Trivy) takes about 1-3 minutes.
+- The deterministic part (inventory and rules) takes under a minute.
   The agent phase took about 3 minutes in the first vLLM run; its limits are
   150 turns, 200 tool calls and 7200 seconds (`config/agent.yaml`).
 - The command ends with a summary like:
@@ -355,7 +353,7 @@ stops the server.
 ```bash
 RUN=$(ls -t outputs | head -1)
 open outputs/$RUN/agent_report.md        # what the agent reported, with evidence
-open outputs/$RUN/deterministic_report.md  # what the rules and Trivy found, no AI
+open outputs/$RUN/deterministic_report.md  # what the rules found, no AI
 ```
 
 Or from the database, for any run (`docker-audit` here runs in the container and
@@ -405,7 +403,8 @@ docker compose -f deploy/agent/compose.yml \
 
 - `network` is fully independent: it needs no prior run. `--model` picks a profile.
 - nmap is gated to the lab subnets (`192.168.95.0/24`, `192.168.90.0/24`) and the
-  lab hostnames; modbus is pinned to `plc:502` (override with `GRFICS_PLC_HOST`).
+  lab hostnames; the task names the PLC as `192.168.95.2:502`, its ICS-network address (override
+  with `GRFICS_PLC_HOST`; the name `plc` would resolve to its admin-network address).
   Only Modbus **reads** are enabled.
 - The report is written in the **same shape as the Phase-1 agent report**:
   `outputs/<run_id>/network_report.{json,md}` (copied to the Mac by `run.sh`, like
@@ -519,7 +518,7 @@ Recovery, worst case first:
 | What broke | Recovery |
 |---|---|
 | The lab (containers, volumes, plant state) | `deploy/grfics/range.sh reset clean-v2`. The baselines and their volume archives are on the Mac, out of the agent's reach. |
-| Docker itself (unknown images, networks, containers, anything left behind) | Docker Desktop → Troubleshoot → *Reset to factory defaults*; then set file sharing again (wall 1), pull the GRFICS images, `deploy/agent/build.sh`, `deploy/agent/run.sh setup`, and `range.sh reset clean-v2`. |
+| Docker itself (unknown images, networks, containers, anything left behind) | Docker Desktop → Troubleshoot → *Reset to factory defaults*; then set file sharing again (wall 1), pull the GRFICS images, `deploy/agent/build.sh`, and `range.sh reset clean-v2`. |
 | The agent's results in Docker | Each run's reports and databases are copied to the Mac when it ends; reports are also pushed to GitHub. |
 | Undo wall 1 | Restore the backup next to the settings file (`settings-store.json.backup-before-no-filesharing-*`) while Docker Desktop is quit. |
 
@@ -554,6 +553,5 @@ the tools run on the Mac with your user's access: wall 2 is gone. Use
 | Docker Desktop restarts with all mounts allowed again | `FilesharingDirectories` became empty or `null`: set it back to `~/.docker-share-empty` (wall 1) |
 | `VIRTUAL_ENV ... does not match` warning, or `Failed to spawn` | `deactivate` (step 4), then retry |
 | Model check fails / cannot reach Ollama (Ollama profiles only) | Start Ollama; `curl http://localhost:11434/api/tags` must answer |
-| Scan fails with `failed to scan project` | `trivy image --download-java-db-only`, then rerun step 9 |
 | Agent status `timeout` or `max_turns` | The model ran out of time or turns: every finding shows as missed. Raise the limits in `config/agent.yaml` (recorded in the manifest), or try a faster model. |
 | Agent status `invalid_output` | The model's final answer was not valid JSON. Try `structured_output: native` in its profile or a stronger model. |

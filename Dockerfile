@@ -5,7 +5,7 @@
 # uses; nothing about the agent's behaviour changes:
 #   - Python 3.12 + the exact dependency versions from uv.lock
 #   - uv/uvx, which launches docker-mcp-server==2.2.7 (pre-cached at build time)
-#   - Trivy 0.75.0 + the trivy-mcp plugin mcp@v0.0.20
+#   - nmap + pinned clones of the Phase 2 MCP servers (NmapMCP, modbus-mcp)
 #
 # NOT in the image: the LLM (Ollama stays on the host), the Docker socket (the
 # agent only reaches Docker through the read-only proxy), any secrets.
@@ -19,16 +19,6 @@
 
 # Pinned tool images (versions match the host setup in the README).
 FROM ghcr.io/astral-sh/uv:0.12.19 AS uv
-FROM aquasec/trivy:0.75.0 AS trivy
-
-# Build-only stage: `trivy plugin install` needs git, which the runtime image
-# does not ship. Only the installed plugin directory is copied out.
-FROM python:3.12-slim-bookworm AS trivy-plugin
-RUN apt-get update \
- && apt-get install -y --no-install-recommends git \
- && rm -rf /var/lib/apt/lists/*
-COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
-RUN trivy plugin install mcp@v0.0.20
 
 FROM python:3.12-slim-bookworm AS runtime
 
@@ -46,7 +36,6 @@ ENV NMAPMCP_DIR=/opt/nmapmcp \
     MODBUS_MCP_DIR=/opt/modbus-mcp
 
 COPY --from=uv /uv /uvx /usr/local/bin/
-COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 
 # Unprivileged user. MCP server subprocesses inherit only HOME/PATH/USER/...
 # (not UV_* variables), so their caches live under HOME.
@@ -64,7 +53,6 @@ COPY src ./src
 RUN uv sync --no-cache --frozen --no-dev --no-editable
 COPY config ./config
 
-COPY --from=trivy-plugin --chown=agent:agent /root/.trivy /home/agent/.trivy
 RUN mkdir -p /app/data /app/outputs && chown agent:agent /app/data /app/outputs
 
 # Phase 2 (verify): the nmap binary, plus pinned clones of the two active MCP
@@ -83,16 +71,13 @@ RUN apt-get update \
 USER agent
 
 # Pre-install the MCP servers so a run never downloads code:
-#  - trivy-mcp plugin into ~/.trivy/plugins (copied above; what `docker-audit
-#    setup` would install)
 #  - docker-mcp-server==2.2.7 into uv's cache (what the first `uvx` launch
 #    would do). It requires Python >= 3.14, so uv fetches a managed CPython
 #    3.14.7 for it (the same version uvx uses on the host); the agent itself
 #    stays on 3.12.
 # Then switch uv to offline mode: at runtime `uvx docker-mcp-server==2.2.7`
 # resolves from this cache only, so the pinned version is the one that runs.
-RUN trivy plugin list | grep -q mcp \
- && uv python install 3.14.7 \
+RUN uv python install 3.14.7 \
  && uvx --from docker-mcp-server==2.2.7 python -c "import docker_mcp" \
  # Phase 2: install the two verify servers into their own venvs (fetches their
  # managed CPythons: nmap 3.13, modbus 3.10). Each gets its OWN venv; the
@@ -105,15 +90,14 @@ RUN trivy plugin list | grep -q mcp \
  # modbus-mcp (ezhuk) is a FastMCP 2.x (fastmcp>=4.1.0) server; it handshakes
  # with the 2.3.0 client as-is (verified), so just sync its own locked deps.
  && UV_PROJECT_ENVIRONMENT=/opt/modbus-mcp/.venv uv --directory /opt/modbus-mcp sync --frozen \
- && mkdir -p /home/agent/.cache/trivy /home/agent/.config/uv \
+ && mkdir -p /home/agent/.config/uv \
  && printf 'offline = true\npython-downloads = "never"\n' > /home/agent/.config/uv/uv.toml
 
 # Persistent state (mount volumes here; see deploy/agent/compose.yml):
 #   /app/data                 SQLite (assessments.db, agent_sessions.db), range baselines
 #   /app/outputs              per-run agent_report / deterministic_report / comparison
 #                             (.json + .md) and manifest.json
-#   /home/agent/.cache/trivy  Trivy vulnerability DB + layer cache
-VOLUME ["/app/data", "/app/outputs", "/home/agent/.cache/trivy"]
+VOLUME ["/app/data", "/app/outputs"]
 
 # Code provenance for run manifests: the image has no .git, so the build
 # records the commit (deploy/agent/build.sh passes these; empty = "unknown").
@@ -124,7 +108,7 @@ ENV DOCKER_AUDIT_BUILD_COMMIT=$BUILD_COMMIT \
 
 ENTRYPOINT ["docker-audit"]
 # Default: preflight validation of every dependency (config, proxy, MCP
-# servers, Trivy DB, Ollama model). Exits non-zero if anything is missing.
+# servers, default model). Exits non-zero if anything is missing.
 CMD ["doctor"]
 
 # ---------------------------------------------------------------------------
