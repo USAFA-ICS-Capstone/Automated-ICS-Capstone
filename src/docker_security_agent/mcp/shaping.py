@@ -179,7 +179,16 @@ def _volume_summary(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def _is_audit_container(item: dict[str, Any]) -> bool:
-    names = item.get("Names") or []
+    """The agent's own container (docker-audit-agent-*), in either list format.
+
+    A sparse ``container_list`` entry has ``Names`` (a list); a full one
+    (``sparse: false``) is an inspect document with ``Name`` (one string).
+    Checking only ``Names`` let the agent see, inspect and report its own
+    container, including its API key (run run-20261208-163956-a73c).
+    """
+    names = list(item.get("Names") or [])
+    if isinstance(item.get("Name"), str):
+        names.append(item["Name"])
     return any(n.lstrip("/").startswith(AUDIT_RESOURCE_PREFIX) for n in names)
 
 

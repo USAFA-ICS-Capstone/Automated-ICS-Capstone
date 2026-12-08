@@ -96,3 +96,12 @@ def test_container_list_hides_the_agents_own_container():
          "Image": "docker-audit-agent:latest", "State": "running"},
     ]
     assert [c["name"] for c in shape_result("container_list", items)] == ["plc"]
+
+
+def test_container_list_hides_the_agents_own_container_in_full_results():
+    """sparse=false returns inspect documents (``Name``, not ``Names``): still hidden."""
+    from docker_security_agent.mcp.shaping import shape_result
+
+    plc = next(d for d in grfics.grfics_containers() if d["Name"] == "/plc")
+    agent = {**plc, "Id": "c" * 64, "Name": "/docker-audit-agent-run-20261208-163955"}
+    assert [c["name"] for c in shape_result("container_list", [plc, agent])] == ["plc"]
