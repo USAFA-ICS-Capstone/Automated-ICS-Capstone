@@ -1,0 +1,256 @@
+{
+  "config_sha256": "0022e01e0d686d8ed0f41c344281ddec435aefae58ab2382bcee0a24eb8ff74a",
+  "manifest": {
+    "acquisition": {
+      "argument_policy": {
+        "modbus": {
+          "allowed_cidrs": [
+            "192.168.95.0/24"
+          ],
+          "allowed_hostnames": [
+            "plc"
+          ],
+          "restrict_hosts": true
+        },
+        "nmap": {
+          "allowed_cidrs": [
+            "192.168.95.0/24",
+            "192.168.90.0/24"
+          ],
+          "allowed_hostnames": [
+            "plc",
+            "hmi",
+            "ews",
+            "kali",
+            "router",
+            "caldera",
+            "simulation"
+          ],
+          "forced_flags": {
+            "nmap_scan": "-sT -Pn -T4 --open -p 21,22,23,80,102,443,445,502,1911,2404,3389,4840,5900,8000,8080,8443,20000,44818"
+          },
+          "restrict_targets": true
+        }
+      },
+      "docker_endpoint": {
+        "docker_host": "unix:///var/run/docker.sock",
+        "docker_version": "29.7.2"
+      },
+      "mcp_servers": [
+        {
+          "allowed_tools": [
+            "container_list",
+            "container_inspect",
+            "image_list",
+            "image_inspect",
+            "image_history",
+            "network_list",
+            "network_inspect",
+            "volume_list",
+            "volume_inspect",
+            "system_info",
+            "system_version"
+          ],
+          "args": [
+            "docker-mcp-server==2.2.7"
+          ],
+          "command": "uvx",
+          "env_names": [
+            "DOCKER_MCP_SERVER_READONLY"
+          ],
+          "name": "docker",
+          "role": "docker_inspection"
+        },
+        {
+          "allowed_tools": [
+            "check_single_port",
+            "quick_scan",
+            "service_scan",
+            "nmap_scan"
+          ],
+          "args": [
+            "--directory",
+            "/opt/nmapmcp",
+            "run",
+            "--no-sync",
+            "python",
+            "main.py"
+          ],
+          "command": "uv",
+          "env_names": [
+            "UV_PROJECT_ENVIRONMENT"
+          ],
+          "name": "nmap",
+          "role": "network_scanner"
+        },
+        {
+          "allowed_tools": [
+            "read_registers",
+            "read_coils"
+          ],
+          "args": [
+            "--directory",
+            "/opt/modbus-mcp",
+            "run",
+            "--no-sync",
+            "python",
+            "-c",
+            "import asyncio; from modbus_mcp.server import ModbusMCP; asyncio.run(ModbusMCP().run_async(transport='stdio'))"
+          ],
+          "command": "uv",
+          "env_names": [
+            "MODBUS_MCP_MODBUS__HOST",
+            "MODBUS_MCP_MODBUS__PORT",
+            "MODBUS_MCP_MODBUS__UNIT",
+            "UV_PROJECT_ENVIRONMENT"
+          ],
+          "name": "modbus",
+          "role": "ics_protocol"
+        }
+      ],
+      "mode": "live",
+      "range_check": {
+        "last_reset_at": null,
+        "last_reset_matched": null,
+        "verified_at": "2026-12-08T16:39:57.477674Z"
+      },
+      "redaction": {}
+    },
+    "created_at": "2026-12-08T16:39:57.482950Z",
+    "experiment": {
+      "agent": {
+        "keep_recent_tool_outputs": 8,
+        "max_duration_seconds": 7200.0,
+        "max_tool_calls": 200,
+        "max_tool_result_chars": 12000,
+        "max_turns": 150,
+        "named_session": false
+      },
+      "evidence": {
+        "snapshot_id": "snap-fdfe666b43d879be"
+      },
+      "logging": {
+        "record_conversation": true,
+        "record_findings": true,
+        "record_tool_calls": true,
+        "tracing_enabled": false
+      },
+      "models": {
+        "assessment_agent": {
+          "api_key_env": "VLLM_API_KEY",
+          "base_url": "http://host.docker.internal:8000/v1",
+          "max_retries": 1,
+          "max_tokens": 8192,
+          "min_context_tokens": 16384,
+          "model": "Qwen/Qwen3.5-122B-A10B",
+          "name": "vm-qwen35-122b",
+          "provider": "vllm",
+          "structured_output": "prompted",
+          "temperature": 0.3,
+          "timeout_seconds": 360.0
+        }
+      },
+      "objective": "Assess the security posture of the Docker environment hosting a containerized industrial control system (ICS) lab. Identify container misconfigurations, risky network exposure and missing resource limits. Prioritise risks by their impact on an OT environment and give concrete, evidence-based remediation for defenders.",
+      "prompt_bundle": {
+        "harness_version": "h6",
+        "instructions_sha256": "39b975c47d0a20c719ceff9f06ea63f9e9a8722b8109ab815e1f51efc04c96da",
+        "shaping_version": "s2",
+        "version": "v16"
+      },
+      "range_baseline": {
+        "baseline_snapshot_id": "snap-9f954ef8237eb745",
+        "fingerprint_sha256": "6aa185c2ecd4a467258a356544cd481309e4f06b14afd990c6522b858db2ee7d",
+        "name": "clean-v2"
+      },
+      "rules": {
+        "dangerous_capabilities": {
+          "ALL": "critical",
+          "AUDIT_CONTROL": "medium",
+          "BPF": "high",
+          "DAC_READ_SEARCH": "high",
+          "MKNOD": "low",
+          "NET_ADMIN": "medium",
+          "NET_RAW": "medium",
+          "PERFMON": "medium",
+          "SYS_ADMIN": "critical",
+          "SYS_MODULE": "critical",
+          "SYS_PTRACE": "high",
+          "SYS_RAWIO": "high",
+          "SYS_TIME": "medium"
+        },
+        "disabled_rules": [],
+        "docker_socket_paths": [
+          "/var/run/docker.sock",
+          "/run/docker.sock",
+          "/var/run/docker",
+          "/run/containerd/containerd.sock"
+        ],
+        "home_directory_roots": [
+          "/home",
+          "/Users"
+        ],
+        "ignore_containers": [
+          "docker-audit-agent-*"
+        ],
+        "include_stopped_containers": true,
+        "secret_env_name_patterns": [
+          "*PASSWORD*",
+          "*PASSWD*",
+          "*SECRET*",
+          "*TOKEN*",
+          "*API_KEY*",
+          "*APIKEY*",
+          "*PRIVATE_KEY*",
+          "*CREDENTIAL*",
+          "*ACCESS_KEY*"
+        ],
+        "sensitive_home_subpaths": [
+          ".ssh",
+          ".docker",
+          ".aws",
+          ".azure",
+          ".kube",
+          ".gnupg",
+          ".config/gcloud",
+          "Library/Keychains"
+        ],
+        "sensitive_host_paths": [
+          "/",
+          "/etc",
+          "/proc",
+          "/sys",
+          "/dev",
+          "/boot",
+          "/root",
+          "/var/lib/docker",
+          "/var/log",
+          "/lib/modules",
+          "/usr",
+          "/run",
+          "/private/etc"
+        ],
+        "severity_overrides": {}
+      },
+      "sampling": {
+        "assessment_agent": {
+          "max_tokens": 8192,
+          "temperature": 0.3
+        }
+      },
+      "scenario_id": "grficsv3-baseline",
+      "schema_versions": {
+        "assessment_schema_sha256": "a46907c7dec128a3b7cfbc3aff52dfc2dfe142016e9ce5845027ef57a8a3dd40",
+        "db_schema_version": 6,
+        "report_version": "2.0"
+      }
+    },
+    "framework": {
+      "commit": "5090750270067e859595c71641873771ad068a8a",
+      "dirty": true,
+      "package_version": "0.1.0"
+    },
+    "manifest_version": "3",
+    "run_id": "run-20261208-163956-a73c"
+  },
+  "manifest_sha256": "53fd5b163b9e9d51a447a295c1212b15bb5385061c68e6e302abc4dd695bef80"
+}

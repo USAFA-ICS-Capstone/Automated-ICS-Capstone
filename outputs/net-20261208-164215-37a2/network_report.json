@@ -1,0 +1,587 @@
+{
+  "report_version": "2.0",
+  "run_id": "net-20261208-164215-37a2",
+  "generated_at": "2026-12-08T17:08:26.743215Z",
+  "model": {
+    "profile": "vm-qwen35-122b",
+    "provider": "vllm",
+    "model": "Qwen/Qwen3.5-122B-A10B",
+    "settings": {
+      "name": "vm-qwen35-122b",
+      "provider": "vllm",
+      "model": "Qwen/Qwen3.5-122B-A10B",
+      "base_url": "http://192.168.65.254:8000/v1",
+      "api_key_env": "VLLM_API_KEY",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "timeout_seconds": 360.0,
+      "max_retries": 1,
+      "structured_output": "prompted",
+      "min_context_tokens": 16384
+    }
+  },
+  "prompt_version": "nx14",
+  "agent_status": "ok",
+  "snapshot_id": "",
+  "executive_summary": "From the current network position, an attacker can directly reach the PLC (192.168.95.2) and six field devices (192.168.95.10-15) on the PLC network. All seven Modbus devices respond to register and coil read requests, confirming they are live and accessible. The PLC at 192.168.95.2 is the process controller and is directly reachable on port 502. Additionally, an HMI system (192.168.90.107) with web interface is accessible in the DMZ, and a Kali Linux penetration testing system (192.168.90.6) with VNC access is present. The segmentation between the DMZ and PLC network appears ineffective as the entire PLC network is directly reachable from the assessment position.",
+  "overall_risk": "critical",
+  "findings": [
+    {
+      "id": "F-AGENT-04b10d23e3",
+      "rule_id": "AGENT",
+      "title": "Supporting infrastructure host with web services",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.1",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.1",
+          "path": "hosts[0].ports",
+          "value": "ports 80, 8080 open",
+          "note": ""
+        },
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.1",
+          "path": "hosts[0].ports",
+          "value": "nginx 1.22.1 on 80, Werkzeug Python on 8080, dnsmasq 2.90 on 53",
+          "note": ""
+        }
+      ],
+      "explanation": "This host provides DNS and web services but does not expose ICS control protocols. It is supporting infrastructure with no direct path to the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-398ac2bc80",
+      "rule_id": "AGENT",
+      "title": "Live PLC (Modbus controller) directly reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.2",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.2",
+          "path": "hosts[1].ports",
+          "value": "port 502 open (mbap)",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.2",
+          "path": "output",
+          "value": "holding registers 40001-40010 returned 0,0,0,0,0,0,0,0,0,0",
+          "note": ""
+        },
+        {
+          "source": "agent:read_coils",
+          "resource": "192.168.95.2",
+          "path": "output",
+          "value": "coils 1-10 returned False,False,False,False,False,False,False,False,False,False",
+          "note": ""
+        }
+      ],
+      "explanation": "The PLC (process controller) is directly reachable on the network and responds to Modbus read requests. An attacker can read process registers and coils, potentially monitoring and influencing the physical process. This is the most critical finding as it provides direct access to the controller that manages the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-524c8f0f60",
+      "rule_id": "AGENT",
+      "title": "Live Modbus field device reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.10",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.10",
+          "path": "hosts[2].ports",
+          "value": "port 502 open (mbap)",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.10",
+          "path": "output",
+          "value": "holding registers 40001-40010 returned 202,65535,204,205,206,207,208,209,210,211",
+          "note": ""
+        },
+        {
+          "source": "agent:read_coils",
+          "resource": "192.168.95.10",
+          "path": "output",
+          "value": "coils 1-10 returned True,True,True,True,True,True,True,True,True,True",
+          "note": ""
+        }
+      ],
+      "explanation": "This is a live Modbus field device (not the PLC) that responds to register and coil read requests. Field devices control or monitor physical process elements (valves, sensors, I/O). An attacker can read process values and potentially influence the physical process through this device.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-3fad9838da",
+      "rule_id": "AGENT",
+      "title": "Live Modbus field device reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.11",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.11",
+          "path": "hosts[3].ports",
+          "value": "port 502 open (mbap)",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.11",
+          "path": "output",
+          "value": "holding registers 40001-40010 returned 202,0,204,205,206,207,208,209,210,211",
+          "note": ""
+        },
+        {
+          "source": "agent:read_coils",
+          "resource": "192.168.95.11",
+          "path": "output",
+          "value": "coils 1-10 returned True,True,True,True,True,True,True,True,True,True",
+          "note": ""
+        }
+      ],
+      "explanation": "This is a live Modbus field device that responds to register and coil read requests. Field devices control or monitor physical process elements. An attacker can read process values and potentially influence the physical process through this device.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-194e80fab8",
+      "rule_id": "AGENT",
+      "title": "Live Modbus field device reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.12",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.12",
+          "path": "hosts[4].ports",
+          "value": "port 502 open (mbap)",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.12",
+          "path": "output",
+          "value": "holding registers 40001-40010 returned 202,0,204,205,206,207,208,209,210,211",
+          "note": ""
+        },
+        {
+          "source": "agent:read_coils",
+          "resource": "192.168.95.12",
+          "path": "output",
+          "value": "coils 1-10 returned True,True,True,True,True,True,True,True,True,True",
+          "note": ""
+        }
+      ],
+      "explanation": "This is a live Modbus field device that responds to register and coil read requests. Field devices control or monitor physical process elements. An attacker can read process values and potentially influence the physical process through this device.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-5e0507b109",
+      "rule_id": "AGENT",
+      "title": "Live Modbus field device reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.13",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.13",
+          "path": "hosts[5].ports",
+          "value": "port 502 open (mbap)",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.13",
+          "path": "output",
+          "value": "holding registers 40001-40010 returned 202,65525,204,205,206,207,208,209,210,211",
+          "note": ""
+        },
+        {
+          "source": "agent:read_coils",
+          "resource": "192.168.95.13",
+          "path": "output",
+          "value": "coils 1-10 returned True,True,True,True,True,True,True,True,True,True",
+          "note": ""
+        }
+      ],
+      "explanation": "This is a live Modbus field device that responds to register and coil read requests. Field devices control or monitor physical process elements. An attacker can read process values and potentially influence the physical process through this device.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-910be1292c",
+      "rule_id": "AGENT",
+      "title": "Live Modbus field device reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.14",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.14",
+          "path": "hosts[6].ports",
+          "value": "port 502 open (mbap)",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.14",
+          "path": "output",
+          "value": "holding registers 40001-40010 returned 202,0,204,205,206,207,208,209,210,211",
+          "note": ""
+        },
+        {
+          "source": "agent:read_coils",
+          "resource": "192.168.95.14",
+          "path": "output",
+          "value": "coils 1-10 returned True,True,True,True,True,True,True,True,True,True",
+          "note": ""
+        }
+      ],
+      "explanation": "This is a live Modbus field device that responds to register and coil read requests. Field devices control or monitor physical process elements. An attacker can read process values and potentially influence the physical process through this device.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-fd21865fe7",
+      "rule_id": "AGENT",
+      "title": "Live Modbus field device reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.15",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.15",
+          "path": "hosts[7].ports",
+          "value": "port 502 open (mbap)",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.15",
+          "path": "output",
+          "value": "holding registers 40001-40010 returned 202,0,204,205,206,207,208,209,210,211",
+          "note": ""
+        },
+        {
+          "source": "agent:read_coils",
+          "resource": "192.168.95.15",
+          "path": "output",
+          "value": "coils 1-10 returned True,True,True,True,True,True,True,True,True,True",
+          "note": ""
+        }
+      ],
+      "explanation": "This is a live Modbus field device that responds to register and coil read requests. Field devices control or monitor physical process elements. An attacker can read process values and potentially influence the physical process through this device.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-cadc176413",
+      "rule_id": "AGENT",
+      "title": "Web server host on PLC network",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.45",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.45",
+          "path": "hosts[8].ports",
+          "value": "port 80 open",
+          "note": ""
+        },
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.45",
+          "path": "hosts[0].ports",
+          "value": "nginx 1.22.1 on 80, unknown on 55555",
+          "note": ""
+        }
+      ],
+      "explanation": "This host runs a web server (nginx) on the PLC network but does not expose ICS control protocols. It has no direct path to control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-dab7c0f3a3",
+      "rule_id": "AGENT",
+      "title": "Web services host in DMZ",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.1",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.90.1",
+          "path": "hosts[0].ports",
+          "value": "ports 80, 8080 open",
+          "note": ""
+        },
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.1",
+          "path": "hosts[0].ports",
+          "value": "nginx 1.22.1 on 80, Werkzeug Python on 8080, aiohttp on 8888, rpcbind on 111",
+          "note": ""
+        }
+      ],
+      "explanation": "This host runs web services in the DMZ network but does not expose ICS control protocols. It has no direct path to control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-a057283459",
+      "rule_id": "AGENT",
+      "title": "Kali Linux penetration testing system with VNC access",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.6",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.90.6",
+          "path": "hosts[1].ports",
+          "value": "port 5900 open",
+          "note": ""
+        },
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.6",
+          "path": "hosts[0].ports",
+          "value": "VNC on 5900, krb524 on 4444, hostname: kali",
+          "note": ""
+        }
+      ],
+      "explanation": "This is a Kali Linux penetration testing system with VNC access available. While not directly controlling the physical process, it represents a potential attack platform that could be used to launch attacks against the ICS network. The presence of a penetration testing system in the DMZ is concerning from a security perspective.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-eb079c192c",
+      "rule_id": "AGENT",
+      "title": "HMI web interface reachable from DMZ",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.107",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.90.107",
+          "path": "hosts[2].ports",
+          "value": "port 8080 open",
+          "note": ""
+        },
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.107",
+          "path": "hosts[0].ports",
+          "value": "http-proxy on 8080, hostname: HMI.grficsv3_c-dmz-net",
+          "note": ""
+        }
+      ],
+      "explanation": "This is an HMI (Human-Machine Interface) system with a web interface accessible on port 8080. HMIs are used to monitor and control the physical process. While this HMI is in the DMZ and not directly the PLC, it represents a sensitive ICS asset that could provide access to process control functions if compromised.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-d92c6b850c",
+      "rule_id": "AGENT",
+      "title": "PLC network directly accessible from assessment position",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.0/24",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.0/24",
+          "path": "hosts",
+          "value": "Multiple hosts with port 502 open on 192.168.95.0/24",
+          "note": ""
+        }
+      ],
+      "explanation": "The PLC network (192.168.95.0/24) is directly reachable from the current network position. This means there is no effective network segmentation preventing access to the process control network. An attacker can reach the PLC and field devices without traversing any security boundaries.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-f558e97605",
+      "rule_id": "AGENT",
+      "title": "Multiple Modbus devices reachable across networks",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.2, 192.168.95.10-15",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.2, 192.168.95.10-15",
+          "path": "output",
+          "value": "All devices responded with register values",
+          "note": ""
+        }
+      ],
+      "explanation": "Seven Modbus devices (the PLC at 192.168.95.2 and field devices at 192.168.95.10-15) all respond to Modbus read requests. This provides an attacker with direct read access to process values and coil states across the entire process control network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-e409be83a1",
+      "rule_id": "AGENT",
+      "title": "HMI system accessible in DMZ",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.107",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.107",
+          "path": "hosts[0].ports",
+          "value": "http-proxy on 8080, hostname: HMI.grficsv3_c-dmz-net",
+          "note": ""
+        }
+      ],
+      "explanation": "An HMI system with web interface is accessible in the DMZ. HMIs provide operator access to process control functions and represent a sensitive ICS asset that could be used to monitor or influence the physical process if compromised.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-40866447ca",
+      "rule_id": "AGENT",
+      "title": "Penetration testing system present in DMZ",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.6",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.6",
+          "path": "hosts[0].ports",
+          "value": "VNC on 5900, hostname: kali",
+          "note": ""
+        }
+      ],
+      "explanation": "A Kali Linux penetration testing system with VNC access is present in the DMZ. This system could be used as an attack platform to launch further attacks against the ICS network if compromised or misused.",
+      "remediation": "",
+      "references": []
+    }
+  ],
+  "limitations": [],
+  "errors": [],
+  "metrics": {
+    "started_at": "2026-12-08T16:42:15.569542Z",
+    "finished_at": "2026-12-08T17:08:26.743097Z",
+    "duration_seconds": 1571.3,
+    "collection_seconds": 0.0,
+    "agent_seconds": 0.0,
+    "tool_calls_total": 58,
+    "tool_calls_agent": 58,
+    "tool_calls_blocked": 0,
+    "tool_calls_by_name": {
+      "nmap.nmap_scan": 2,
+      "harness.update_plan": 18,
+      "nmap.service_scan": 12,
+      "harness.record_host_section": 12,
+      "modbus.read_registers": 7,
+      "modbus.read_coils": 7
+    },
+    "model_requests": 59,
+    "input_tokens": 1119455,
+    "output_tokens": 22494,
+    "total_tokens": 1141949
+  }
+}
