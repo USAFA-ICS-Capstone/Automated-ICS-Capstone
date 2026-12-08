@@ -1,0 +1,1118 @@
+[
+  {
+    "version": 1,
+    "saved_at": "2026-11-23T00:48:19.001733+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "saved_at": "2026-11-23T00:49:56.235792+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 3,
+    "saved_at": "2026-11-23T00:51:43.631544+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 4,
+    "saved_at": "2026-11-23T00:53:27.974523+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 5,
+    "saved_at": "2026-11-23T00:55:14.415255+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 6,
+    "saved_at": "2026-11-23T00:56:59.914467+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 7,
+    "saved_at": "2026-11-23T00:58:46.168343+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 8,
+    "saved_at": "2026-11-23T01:00:31.989864+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 9,
+    "saved_at": "2026-11-23T01:02:17.749016+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 10,
+    "saved_at": "2026-11-23T01:04:03.664443+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 11,
+    "saved_at": "2026-11-23T01:05:47.084023+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 12,
+    "saved_at": "2026-11-23T01:07:33.482812+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 13,
+    "saved_at": "2026-11-23T01:09:15.319727+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "doing"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 14,
+    "saved_at": "2026-11-23T01:09:43.259287+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "doing"
+      }
+    ]
+  },
+  {
+    "version": 15,
+    "saved_at": "2026-11-23T01:09:54.845037+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "done"
+      }
+    ]
+  },
+  {
+    "version": 16,
+    "saved_at": "2026-11-23T01:10:02.519220+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "done"
+      }
+    ]
+  },
+  {
+    "version": 17,
+    "saved_at": "2026-11-23T01:10:12.343504+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "done"
+      }
+    ]
+  },
+  {
+    "version": 18,
+    "saved_at": "2026-11-23T01:10:29.750418+00:00",
+    "steps": [
+      {
+        "text": "Check hostname 'plc' to identify PLC IP address",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read Modbus registers, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.6 (kali): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.90.107 (HMI): service_scan, record section",
+        "status": "done"
+      },
+      {
+        "text": "Final assessment and report",
+        "status": "done"
+      }
+    ]
+  }
+]
