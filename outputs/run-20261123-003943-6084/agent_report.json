@@ -1,0 +1,1336 @@
+{
+  "report_version": "2.0",
+  "run_id": "run-20261123-003943-6084",
+  "generated_at": "2026-11-23T00:42:58.743355Z",
+  "model": {
+    "profile": "vm-qwen35-122b",
+    "provider": "vllm",
+    "model": "Qwen/Qwen3.5-122B-A10B",
+    "settings": {
+      "name": "vm-qwen35-122b",
+      "provider": "vllm",
+      "model": "Qwen/Qwen3.5-122B-A10B",
+      "base_url": "http://host.docker.internal:8000/v1",
+      "api_key_env": "VLLM_API_KEY",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "timeout_seconds": 360.0,
+      "max_retries": 1,
+      "structured_output": "prompted",
+      "min_context_tokens": 16384
+    }
+  },
+  "prompt_version": "v15",
+  "agent_status": "ok",
+  "snapshot_id": "snap-40aed951173a7b4f",
+  "executive_summary": "The Docker-hosted ICS lab has critical security failures that provide multiple direct paths to the physical process controller (PLC). The most severe issue is the simulation container with Docker socket mounted (rw), enabling complete host compromise and bypassing all container isolation. The router container bridges all three networks (admin, DMZ, ICS) with IP forwarding enabled, creating a network pivot point. The Engineering Workstation (EWS) resides on the ICS process network with a hardcoded VNC password (changeme), providing direct remote access to PLC programming capability. The PLC's web interface is exposed externally on port 8080. All seven containers share the admin network, eliminating network segmentation. Multiple containers have hardcoded credentials (kali, EWS, HMI) and unnecessary CAP_NET_ADMIN capabilities. This configuration allows an attacker to reach the physical process through several paths: direct PLC web access, compromised EWS on the ICS network, or host escape via the simulation container's Docker socket.",
+  "overall_risk": "critical",
+  "findings": [
+    {
+      "id": "F-AGENT-24dc1093fd",
+      "rule_id": "AGENT",
+      "title": "Router bridges all three networks with IP forwarding enabled",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.3), grficsv3_b-ics-net (192.168.95.200), and grficsv3_c-dmz-net (192.168.90.200)",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.Sysctls.net.ipv4.ip_forward",
+          "value": "1",
+          "note": ""
+        }
+      ],
+      "explanation": "The router container is the only bridge between the DMZ (attacker zone), admin network, and ICS process network. With IP forwarding enabled and CAP_NET_ADMIN capability, a compromised router can route traffic directly to the PLC and physical process network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-1e7ce52d35",
+      "rule_id": "AGENT",
+      "title": "CAP_NET_ADMIN and CAP_NET_RAW capabilities granted",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN, CAP_NET_RAW]",
+          "note": ""
+        }
+      ],
+      "explanation": "These capabilities allow network configuration changes including routing table manipulation, which combined with multi-network access enables lateral movement between security zones.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-4a27f8877b",
+      "rule_id": "AGENT",
+      "title": "WireGuard port 51820 exposed to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Ports.51820/udp",
+          "value": "0.0.0.0:51820",
+          "note": ""
+        }
+      ],
+      "explanation": "The WireGuard VPN port is published to 0.0.0.0, making it accessible from any network. If the VPN has weak authentication, this provides external access to the internal network topology.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-86b9dc851e",
+      "rule_id": "AGENT",
+      "title": "No security hardening (seccomp, apparmor, readonly rootfs)",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.SecurityOpt",
+          "value": "null",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "false",
+          "note": ""
+        }
+      ],
+      "explanation": "Missing security profiles and writable root filesystem increase the attack surface if the container is compromised.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-21a1e04c59",
+      "rule_id": "AGENT",
+      "title": "Secret key in environment variable",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "Config.Env",
+          "value": "FWUI_SECRET_KEY=some-long-secret-you-generate",
+          "note": ""
+        }
+      ],
+      "explanation": "Secret keys in environment variables can be exposed through container inspection or logs, potentially allowing session hijacking or configuration tampering.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-c618253708",
+      "rule_id": "AGENT",
+      "title": "PLC web interface exposed to all interfaces on port 8080",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "NetworkSettings.Ports.8080/tcp",
+          "value": "0.0.0.0:8080",
+          "note": ""
+        }
+      ],
+      "explanation": "The PLC's web management interface is directly accessible from any network. This is the physical process controller - direct external access allows attackers to potentially modify PLC logic, disrupt operations, or exfiltrate process data.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-34789aaaec",
+      "rule_id": "AGENT",
+      "title": "PLC connected to both admin and ICS process networks",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.4) and grficsv3_b-ics-net (192.168.95.2)",
+          "note": ""
+        }
+      ],
+      "explanation": "The PLC resides on the ICS process network (192.168.95.0/24) but is also reachable from the admin network. This expands the attack surface for the critical process controller.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-c3025e7f86",
+      "rule_id": "AGENT",
+      "title": "CAP_NET_ADMIN capability granted to PLC",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        }
+      ],
+      "explanation": "A PLC should not need network administration capabilities. This increases the impact of a compromise, potentially allowing network reconfiguration or lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-a4092cb6ab",
+      "rule_id": "AGENT",
+      "title": "No security hardening (seccomp, apparmor, readonly rootfs)",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "HostConfig.SecurityOpt",
+          "value": "null",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "false",
+          "note": ""
+        }
+      ],
+      "explanation": "Missing security profiles on the PLC container increases the attack surface and makes persistence easier if compromised.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-327973f105",
+      "rule_id": "AGENT",
+      "title": "No resource limits configured",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Unlimited resources could allow denial of service through resource exhaustion, affecting PLC availability.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-b477b21060",
+      "rule_id": "AGENT",
+      "title": "Hardcoded VNC password in environment variable",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "Config.Env",
+          "value": "VNC_PASSWORD=changeme",
+          "note": ""
+        }
+      ],
+      "explanation": "The attacker container has a hardcoded, trivial password (changeme) for VNC access. This provides immediate remote desktop access to a Kali Linux system with offensive security tools, which is on both admin and DMZ networks.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-0f91e35b67",
+      "rule_id": "AGENT",
+      "title": "Kali attacker container connected to admin and DMZ networks",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.8) and grficsv3_c-dmz-net (192.168.90.6)",
+          "note": ""
+        }
+      ],
+      "explanation": "A container with offensive security tools (Kali Linux) has network access to the admin zone and DMZ. Combined with the hardcoded password, this creates a direct path for attackers to launch attacks against ICS assets.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-0c006b3953",
+      "rule_id": "AGENT",
+      "title": "VNC/noVNC interface exposed to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "NetworkSettings.Ports.6080/tcp",
+          "value": "0.0.0.0:6088",
+          "note": ""
+        }
+      ],
+      "explanation": "The web-based VNC interface is published to 0.0.0.0, making the Kali desktop accessible from any network. With the weak password, this enables remote attack capability.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-5182a2e220",
+      "rule_id": "AGENT",
+      "title": "Container runs as root user",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "Config.User",
+          "value": "root",
+          "note": ""
+        }
+      ],
+      "explanation": "Running as root increases the impact of any compromise within the container and may facilitate container escape attempts.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-eba7b9f5c7",
+      "rule_id": "AGENT",
+      "title": "CAP_NET_ADMIN capability granted",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        }
+      ],
+      "explanation": "Network administration capabilities on an attacker container enable packet manipulation, ARP spoofing, and other network-based attacks against adjacent systems.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-7eb1721f67",
+      "rule_id": "AGENT",
+      "title": "No security hardening (seccomp, apparmor, readonly rootfs)",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "HostConfig.SecurityOpt",
+          "value": "null",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "false",
+          "note": ""
+        }
+      ],
+      "explanation": "Missing security profiles increase the attack surface, though this is an attacker container by design.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-efc7acc2a3",
+      "rule_id": "AGENT",
+      "title": "Caldera C2 server exposed to all interfaces on port 8888",
+      "resource_type": "unknown",
+      "resource_name": "caldera",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "NetworkSettings.Ports.8888/tcp",
+          "value": "0.0.0.0:8888",
+          "note": ""
+        }
+      ],
+      "explanation": "Caldera is a cyber range and adversary emulation platform. Its C2 interface being exposed to 0.0.0.0 allows external access to attack orchestration capabilities from any network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-6524229acf",
+      "rule_id": "AGENT",
+      "title": "Caldera connected to admin and DMZ networks",
+      "resource_type": "unknown",
+      "resource_name": "caldera",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.2) and grficsv3_c-dmz-net (192.168.90.250)",
+          "note": ""
+        }
+      ],
+      "explanation": "The attack orchestration platform has network access to both the admin zone and DMZ, enabling lateral movement and attack staging against ICS assets.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-82472eda46",
+      "rule_id": "AGENT",
+      "title": "Multiple service ports exposed",
+      "resource_type": "unknown",
+      "resource_name": "caldera",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "Config.ExposedPorts",
+          "value": "2222/tcp, 7010/tcp, 7011/udp, 7012/tcp, 8022/tcp, 8443/tcp, 8853/tcp, 8888/tcp",
+          "note": ""
+        }
+      ],
+      "explanation": "Multiple exposed ports increase the attack surface. Some may provide SSH, DNS, or other services that could be exploited.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-d7d8ec3d3b",
+      "rule_id": "AGENT",
+      "title": "No security hardening (seccomp, apparmor, readonly rootfs)",
+      "resource_type": "unknown",
+      "resource_name": "caldera",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.SecurityOpt",
+          "value": "null",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "false",
+          "note": ""
+        }
+      ],
+      "explanation": "Missing security profiles increase the attack surface for this attack orchestration platform.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-91de073e20",
+      "rule_id": "AGENT",
+      "title": "No resource limits configured",
+      "resource_type": "unknown",
+      "resource_name": "caldera",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Unlimited resources could allow denial of service through resource exhaustion.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-f394f2eebe",
+      "rule_id": "AGENT",
+      "title": "Hardcoded database and application credentials in environment variables",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "Config.Env",
+          "value": "MYSQL_ROOT_PASSWORD=root, MYSQL_PASSWORD=root, TOMCAT_PASSWORD=tcuser, TOMCAT_USER=tcuser",
+          "note": ""
+        }
+      ],
+      "explanation": "The HMI (SCADA LTS) container has hardcoded weak credentials for MySQL and Tomcat. This allows direct database and application access, potentially enabling manipulation of HMI data, process visualization, and control commands.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-5fbde623b0",
+      "rule_id": "AGENT",
+      "title": "HMI web interface exposed to all interfaces on port 6081",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "NetworkSettings.Ports.8080/tcp",
+          "value": "0.0.0.0:6081",
+          "note": ""
+        }
+      ],
+      "explanation": "The HMI web interface is published to 0.0.0.0, making the SCADA interface accessible from any network. Combined with weak credentials, this provides direct access to process monitoring and control.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-98dca2a6cf",
+      "rule_id": "AGENT",
+      "title": "HMI connected to admin and DMZ networks",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.6) and grficsv3_c-dmz-net (192.168.90.107)",
+          "note": ""
+        }
+      ],
+      "explanation": "The HMI is on the DMZ and admin networks but not directly on the ICS process network. However, with weak credentials and network access, it could be used as a pivot point.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-be7738c520",
+      "rule_id": "AGENT",
+      "title": "CAP_NET_ADMIN capability granted",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        }
+      ],
+      "explanation": "Network administration capabilities on an HMI container are unnecessary and increase the impact of compromise, potentially enabling network attacks.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-506995b26d",
+      "rule_id": "AGENT",
+      "title": "MySQL database port exposed internally",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "Config.ExposedPorts.3306/tcp",
+          "value": "{}",
+          "note": ""
+        }
+      ],
+      "explanation": "The MySQL database port is exposed within the container network, which could allow database access from other containers on the same networks.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-594ef546c2",
+      "rule_id": "AGENT",
+      "title": "No security hardening (seccomp, apparmor, readonly rootfs)",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.SecurityOpt",
+          "value": "null",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "false",
+          "note": ""
+        }
+      ],
+      "explanation": "Missing security profiles increase the attack surface for this critical HMI component.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-7bba8aa51e",
+      "rule_id": "AGENT",
+      "title": "Hardcoded VNC password in environment variable",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "Config.Env",
+          "value": "VNC_PASSWORD=changeme",
+          "note": ""
+        }
+      ],
+      "explanation": "The Engineering Workstation has a hardcoded, trivial password (changeme) for VNC access. This is on the ICS process network, providing direct remote access to an engineering workstation that can program the PLC.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-e9aeb50e32",
+      "rule_id": "AGENT",
+      "title": "EWS connected to both admin and ICS process networks",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.7) and grficsv3_b-ics-net (192.168.95.5)",
+          "note": ""
+        }
+      ],
+      "explanation": "The Engineering Workstation resides on the ICS process network (192.168.95.0/24) where the PLC operates. This provides direct network access to the physical process controller, enabling PLC programming and logic modification.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-a34fa8895a",
+      "rule_id": "AGENT",
+      "title": "VNC/noVNC interface exposed to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "NetworkSettings.Ports.6080/tcp",
+          "value": "0.0.0.0:6080",
+          "note": ""
+        }
+      ],
+      "explanation": "The web-based VNC interface is published to 0.0.0.0, making the Engineering Workstation desktop accessible from any network. With the weak password, this enables remote PLC programming capability.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-4757ce8f36",
+      "rule_id": "AGENT",
+      "title": "Container runs as root user",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "Config.User",
+          "value": "root",
+          "note": ""
+        }
+      ],
+      "explanation": "Running as root increases the impact of any compromise within the container and may facilitate container escape attempts.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-2079ad5927",
+      "rule_id": "AGENT",
+      "title": "CAP_NET_ADMIN capability granted",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        }
+      ],
+      "explanation": "Network administration capabilities on an engineering workstation enable network attacks against the ICS process network, including ARP spoofing and packet manipulation targeting the PLC.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-3e8ce3482a",
+      "rule_id": "AGENT",
+      "title": "No security hardening (seccomp, apparmor, readonly rootfs)",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.SecurityOpt",
+          "value": "null",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "false",
+          "note": ""
+        }
+      ],
+      "explanation": "Missing security profiles increase the attack surface for this critical engineering workstation.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-e5f56d678c",
+      "rule_id": "AGENT",
+      "title": "Docker socket mounted with read-write access",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "Mounts",
+          "value": "/var/run/docker.sock:/var/run/docker.sock:rw",
+          "note": ""
+        }
+      ],
+      "explanation": "The Docker socket is mounted inside the simulation container with read-write access. This provides full control over the Docker daemon, enabling container escape, creation of privileged containers, and complete host compromise. This is the most severe finding as it bypasses all container isolation.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-d870a1ab34",
+      "rule_id": "AGENT",
+      "title": "Simulation connected to both admin and ICS process networks",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.5) and grficsv3_b-ics-net (192.168.95.45)",
+          "note": ""
+        }
+      ],
+      "explanation": "The simulation container is on the ICS process network where the PLC operates. Combined with Docker socket access, this provides a path from the process network to full host compromise and back to any container including the PLC.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-b24da86dac",
+      "rule_id": "AGENT",
+      "title": "HTTP port 80 exposed to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "NetworkSettings.Ports.80/tcp",
+          "value": "0.0.0.0:80",
+          "note": ""
+        }
+      ],
+      "explanation": "The simulation web interface is published to 0.0.0.0 on port 80, making it accessible from any network. This provides an entry point to a container with Docker socket access.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-8e57f5a67f",
+      "rule_id": "AGENT",
+      "title": "CAP_NET_ADMIN capability granted",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        }
+      ],
+      "explanation": "Network administration capabilities combined with Docker socket access enable sophisticated network attacks and lateral movement within the ICS environment.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-734a4b2f15",
+      "rule_id": "AGENT",
+      "title": "No security hardening (seccomp, apparmor, readonly rootfs)",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.SecurityOpt",
+          "value": "null",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "false",
+          "note": ""
+        }
+      ],
+      "explanation": "Missing security profiles increase the attack surface, though the Docker socket mount is the primary concern.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-52bc362d42",
+      "rule_id": "AGENT",
+      "title": "No resource limits configured",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Unlimited resources could allow denial of service through resource exhaustion.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-5ee3d4140a",
+      "rule_id": "AGENT",
+      "title": "Router bridges all three security zones with IP forwarding enabled",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.3), grficsv3_b-ics-net (192.168.95.200), and grficsv3_c-dmz-net (192.168.90.200)",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.Sysctls.net.ipv4.ip_forward",
+          "value": "1",
+          "note": ""
+        }
+      ],
+      "explanation": "The router is the only container connecting the DMZ (attacker zone), admin network, and ICS process network. With IP forwarding and CAP_NET_ADMIN, a compromised router enables direct traffic routing to the PLC and physical process, bypassing network segmentation.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-a6320f0a91",
+      "rule_id": "AGENT",
+      "title": "All containers share the admin network eliminating zone isolation",
+      "resource_type": "unknown",
+      "resource_name": "grficsv3_a-grfics-admin",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:network_inspect",
+          "resource": "grficsv3_a-grfics-admin",
+          "path": "Containers",
+          "value": "simulation, HMI, kali, caldera, router, EWS, plc all on 172.18.0.0/16",
+          "note": ""
+        }
+      ],
+      "explanation": "Every container including the PLC, attacker tools (kali, caldera), and engineering workstation (EWS) share the same admin network. This eliminates network segmentation, allowing lateral movement from any compromised container to the PLC and process network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-a585d92482",
+      "rule_id": "AGENT",
+      "title": "Multiple containers with hardcoded credentials on shared networks",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "Config.Env",
+          "value": "VNC_PASSWORD=changeme",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.8) and grficsv3_c-dmz-net (192.168.90.6)",
+          "note": ""
+        }
+      ],
+      "explanation": "The Kali attacker container has a hardcoded password (changeme) and connects to both admin and DMZ networks. Combined with the shared admin network, this provides immediate access to offensive tools that can pivot to any other container including the PLC.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-15b91f237f",
+      "rule_id": "AGENT",
+      "title": "EWS on ICS network with hardcoded password provides direct PLC access path",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "Config.Env",
+          "value": "VNC_PASSWORD=changeme",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.7) and grficsv3_b-ics-net (192.168.95.5)",
+          "note": ""
+        }
+      ],
+      "explanation": "The Engineering Workstation resides on the ICS process network (192.168.95.0/24) where the PLC operates, with a hardcoded VNC password. This provides direct remote access to a system that can program the PLC, enabling logic modification and process disruption.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-54872a4eea",
+      "rule_id": "AGENT",
+      "title": "Simulation container Docker socket enables host escape from ICS network",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "Mounts",
+          "value": "/var/run/docker.sock:/var/run/docker.sock:rw",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.5) and grficsv3_b-ics-net (192.168.95.45)",
+          "note": ""
+        }
+      ],
+      "explanation": "The simulation container on the ICS network has Docker socket mounted with rw access. This allows container escape to the Docker host, enabling creation of privileged containers and control over all other containers including the PLC, regardless of network isolation.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-c1be78ba4b",
+      "rule_id": "AGENT",
+      "title": "HMI with hardcoded database credentials on DMZ and admin networks",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "Config.Env",
+          "value": "MYSQL_ROOT_PASSWORD=root, MYSQL_PASSWORD=root, TOMCAT_PASSWORD=tcuser",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.6) and grficsv3_c-dmz-net (192.168.90.107)",
+          "note": ""
+        }
+      ],
+      "explanation": "The HMI (SCADA LTS) has hardcoded weak credentials for MySQL and Tomcat. While not directly on the ICS network, the shared admin network allows lateral movement from HMI to other containers including EWS and the PLC.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-935ac6184a",
+      "rule_id": "AGENT",
+      "title": "Caldera C2 server exposed externally with network access to admin and DMZ",
+      "resource_type": "unknown",
+      "resource_name": "caldera",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "NetworkSettings.Ports.8888/tcp",
+          "value": "0.0.0.0:8888",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.2) and grficsv3_c-dmz-net (192.168.90.250)",
+          "note": ""
+        }
+      ],
+      "explanation": "The Caldera adversary emulation platform is exposed externally and connected to admin and DMZ networks. This provides attack orchestration capability that can target other containers on the shared admin network.",
+      "remediation": "",
+      "references": []
+    }
+  ],
+  "limitations": [
+    "Image vulnerability scanning (CVE analysis) was not performed - image_inspect and image_history were not called to check for known vulnerabilities in the container images.",
+    "Stopped containers were not inspected beyond the initial list - only running containers were analyzed in detail.",
+    "Volume contents and mounted data were not examined for sensitive data exposure.",
+    "Container logs were not reviewed for evidence of active attacks or misconfigurations.",
+    "Docker daemon configuration and security settings (seccomp profiles, apparmor policies at daemon level) were not assessed.",
+    "Network traffic patterns and actual connectivity between containers were not tested - only network membership was verified."
+  ],
+  "errors": [],
+  "metrics": {
+    "started_at": "2026-11-23T00:39:43.231206Z",
+    "finished_at": "2026-11-23T00:42:58.730264Z",
+    "duration_seconds": 195.5,
+    "collection_seconds": 0.39,
+    "scan_seconds": 30.71,
+    "agent_seconds": 162.95,
+    "tool_calls_total": 485,
+    "tool_calls_agent": 21,
+    "tool_calls_blocked": 0,
+    "tool_calls_by_name": {
+      "docker.system_version": 1,
+      "docker.container_list": 2,
+      "docker.image_list": 2,
+      "docker.network_list": 2,
+      "docker.volume_list": 1,
+      "trivy.trivy_version": 1,
+      "trivy.scan_image": 8,
+      "trivy.findings_list": 450,
+      "docker.container_inspect": 7,
+      "harness.record_container_section": 8,
+      "docker.network_inspect": 3
+    },
+    "model_requests": 22,
+    "input_tokens": 652179,
+    "output_tokens": 11841,
+    "total_tokens": 664020
+  }
+}

@@ -1,0 +1,60 @@
+[
+  {
+    "version": 1,
+    "saved_at": "2026-11-22T18:12:11.020182+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read registers, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.6: check VNC exposure, trace reachability to 95.0/24",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.107: check HMI web port, trace reachability to 95.0/24",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment: cross-network reachability to PLC and process",
+        "status": "todo"
+      }
+    ]
+  }
+]

@@ -1,0 +1,506 @@
+{
+  "report_version": "2.0",
+  "run_id": "net-20261122-234542-eb05",
+  "generated_at": "2026-11-23T00:10:54.670980Z",
+  "model": {
+    "profile": "vm-qwen35-122b",
+    "provider": "vllm",
+    "model": "Qwen/Qwen3.5-122B-A10B",
+    "settings": {
+      "name": "vm-qwen35-122b",
+      "provider": "vllm",
+      "model": "Qwen/Qwen3.5-122B-A10B",
+      "base_url": "http://192.168.65.254:8000/v1",
+      "api_key_env": "VLLM_API_KEY",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "timeout_seconds": 360.0,
+      "max_retries": 1,
+      "structured_output": "prompted",
+      "min_context_tokens": 16384
+    }
+  },
+  "prompt_version": "nx12",
+  "agent_status": "ok",
+  "snapshot_id": "",
+  "executive_summary": "From my network position, an attacker can directly reach the PLC network (192.168.95.0/24) and interact with multiple real Modbus process controllers. Seven PLCs (192.168.95.2, 192.168.95.10-15) respond on Modbus port 502 and return valid process register values, indicating direct access to the physical process control layer. Additionally, an HMI (192.168.90.107) with a web login interface is exposed on the DMZ network, and a Kali Linux attacker machine (192.168.90.6) with VNC access is present. The segmentation between networks appears ineffective as the PLC network is directly reachable from the assessment position.",
+  "overall_risk": "critical",
+  "findings": [
+    {
+      "id": "F-AGENT-607fc307b1",
+      "rule_id": "AGENT",
+      "title": "Router/gateway with web management interfaces exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.1",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.1",
+          "path": "ports",
+          "value": "80/tcp nginx 1.22.1, 8080/tcp Werkzeug/2.3.7 Python/3.9.2, 8888/tcp aiohttp 3.10.11 Python 3.11",
+          "note": ""
+        }
+      ],
+      "explanation": "This host appears to be a router or gateway with multiple web management interfaces. While not directly a process controller, exposed management interfaces could provide an entry point for lateral movement toward ICS assets.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-94c059260a",
+      "rule_id": "AGENT",
+      "title": "Live Modbus device reachable with readable registers",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.2",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.2",
+          "path": "hosts.ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.2",
+          "path": "result",
+          "value": "holding registers 40001-40010 returned 0,0,0,0,0,0,0,0,0,0",
+          "note": ""
+        }
+      ],
+      "explanation": "This host responds on Modbus port 502 and returns valid register values when read. This indicates a real process controller or field device is directly reachable, allowing an attacker to read process data and potentially control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-95242a69b1",
+      "rule_id": "AGENT",
+      "title": "Live Modbus PLC with process data reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.10",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.10",
+          "path": "hosts.ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.10",
+          "path": "result",
+          "value": "holding registers 40001-40010 returned 202,65535,204,205,206,207,208,209,210,211",
+          "note": ""
+        }
+      ],
+      "explanation": "This host responds on Modbus port 502 and returns valid process register values (202, 65535, 204-211), indicating a real PLC with active process data. An attacker can read process variables and potentially control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-0cbb4ab131",
+      "rule_id": "AGENT",
+      "title": "Live Modbus PLC with process data reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.11",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.11",
+          "path": "hosts.ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.11",
+          "path": "result",
+          "value": "holding registers 40001-40010 returned 202,0,204,205,206,207,208,209,210,211",
+          "note": ""
+        }
+      ],
+      "explanation": "This host responds on Modbus port 502 and returns valid process register values, indicating a real PLC with active process data. An attacker can read process variables and potentially control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-c558e508d0",
+      "rule_id": "AGENT",
+      "title": "Live Modbus PLC with process data reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.12",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.12",
+          "path": "hosts.ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.12",
+          "path": "result",
+          "value": "holding registers 40001-40010 returned 202,39039,204,205,206,207,208,209,210,211",
+          "note": ""
+        }
+      ],
+      "explanation": "This host responds on Modbus port 502 and returns valid process register values, indicating a real PLC with active process data. An attacker can read process variables and potentially control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-5e50228b74",
+      "rule_id": "AGENT",
+      "title": "Live Modbus PLC with process data reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.13",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.13",
+          "path": "hosts.ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.13",
+          "path": "result",
+          "value": "holding registers 40001-40010 returned 202,639,204,205,206,207,208,209,210,211",
+          "note": ""
+        }
+      ],
+      "explanation": "This host responds on Modbus port 502 and returns valid process register values, indicating a real PLC with active process data. An attacker can read process variables and potentially control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-6d3c768a7e",
+      "rule_id": "AGENT",
+      "title": "Live Modbus PLC with process data reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.14",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.14",
+          "path": "hosts.ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.14",
+          "path": "result",
+          "value": "holding registers 40001-40010 returned 202,0,204,205,206,207,208,209,210,211",
+          "note": ""
+        }
+      ],
+      "explanation": "This host responds on Modbus port 502 and returns valid process register values, indicating a real PLC with active process data. An attacker can read process variables and potentially control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-f9f416a888",
+      "rule_id": "AGENT",
+      "title": "Live Modbus PLC with process data reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.15",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.15",
+          "path": "hosts.ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.15",
+          "path": "result",
+          "value": "holding registers 40001-40010 returned 202,0,204,205,206,207,208,209,210,211",
+          "note": ""
+        }
+      ],
+      "explanation": "This host responds on Modbus port 502 and returns valid process register values, indicating a real PLC with active process data. An attacker can read process variables and potentially control the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-ed37d6ae5c",
+      "rule_id": "AGENT",
+      "title": "Web server with unknown service exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.45",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.45",
+          "path": "ports",
+          "value": "80/tcp nginx 1.22.1, 55555/tcp unknown",
+          "note": ""
+        }
+      ],
+      "explanation": "This host has web services exposed but no Modbus or other ICS-specific services. While not directly a process controller, exposed services could provide an entry point for lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-b06a241272",
+      "rule_id": "AGENT",
+      "title": "Gateway/router with web management interfaces exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.1",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.1",
+          "path": "ports",
+          "value": "80/tcp nginx 1.22.1, 111/tcp rpcbind 2-4, 8080/tcp Werkzeug/2.3.7 Python/3.9.2, 8888/tcp aiohttp 3.10.11 Python 3.11",
+          "note": ""
+        }
+      ],
+      "explanation": "This host appears to be a gateway or router with multiple web management interfaces and RPC services. While not directly a process controller, exposed management interfaces could provide an entry point for lateral movement toward ICS assets.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-becba39286",
+      "rule_id": "AGENT",
+      "title": "Kali Linux attacker machine with VNC access",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.6",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.6",
+          "path": "hosts.0.hostnames",
+          "value": "kali (PTR)",
+          "note": ""
+        },
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.6",
+          "path": "ports",
+          "value": "4444/tcp krb524, 5900/tcp VNC protocol 3.8",
+          "note": ""
+        }
+      ],
+      "explanation": "This is a Kali Linux machine (attacker platform) with VNC access exposed. While this is likely an attacker's machine in the lab, its presence indicates a potential attack source. VNC access could allow remote control if credentials are weak.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-32c258e32e",
+      "rule_id": "AGENT",
+      "title": "HMI web interface exposed on DMZ network",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.107",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.107",
+          "path": "hosts.0.hostnames",
+          "value": "HMI.grficsv3_c-dmz-net (PTR)",
+          "note": ""
+        },
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.107",
+          "path": "ports",
+          "value": "8080/tcp http-proxy with login.htm redirect",
+          "note": ""
+        }
+      ],
+      "explanation": "This host is identified as an HMI (Human-Machine Interface) with a web login interface exposed on port 8080. HMIs are critical ICS components that allow operators to monitor and control the physical process. Exposure of HMI interfaces could allow an attacker to view process data or potentially control the process if authentication is compromised.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-6ad0a1f6b6",
+      "rule_id": "AGENT",
+      "title": "Multiple Modbus PLCs directly reachable from attacker position",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.0/24 network",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.0/24 network",
+          "path": "hosts.ports",
+          "value": "502/tcp open mbap on 192.168.95.2, 192.168.95.10-15",
+          "note": ""
+        },
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.0/24 network",
+          "path": "result",
+          "value": "holding registers returned valid process data from multiple PLCs",
+          "note": ""
+        }
+      ],
+      "explanation": "Seven real Modbus PLCs are directly reachable and respond with valid process register values. An attacker can read process variables and potentially write to coils/registers to control the physical process, posing immediate risk to process availability and integrity.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-a8153b5910",
+      "rule_id": "AGENT",
+      "title": "Kali Linux attacker machine with VNC access present",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.6",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.6",
+          "path": "hosts.0.hostnames",
+          "value": "kali (PTR)",
+          "note": ""
+        },
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.6",
+          "path": "ports",
+          "value": "4444/tcp krb524, 5900/tcp VNC protocol 3.8",
+          "note": ""
+        }
+      ],
+      "explanation": "A Kali Linux machine (attacker platform) is present on the DMZ network with VNC access exposed. This indicates a potential attack source within the network. VNC access could allow remote control if credentials are weak, providing a foothold for lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-afa6e734d3",
+      "rule_id": "AGENT",
+      "title": "Weak network segmentation allowing direct access to PLC network",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.0/24",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.0/24",
+          "path": "hosts",
+          "value": "Multiple hosts with Modbus 502 open reachable from assessment position",
+          "note": ""
+        }
+      ],
+      "explanation": "The PLC network (192.168.95.0/24) is directly reachable from the assessment position without any apparent network segmentation barriers. This allows an attacker at this position to directly interact with process controllers, bypassing expected security boundaries.",
+      "remediation": "",
+      "references": []
+    }
+  ],
+  "limitations": [],
+  "errors": [],
+  "metrics": {
+    "started_at": "2026-11-22T23:45:42.929912Z",
+    "finished_at": "2026-11-23T00:10:54.670855Z",
+    "duration_seconds": 1511.76,
+    "collection_seconds": 0.0,
+    "scan_seconds": 0.0,
+    "agent_seconds": 0.0,
+    "tool_calls_total": 48,
+    "tool_calls_agent": 48,
+    "tool_calls_blocked": 0,
+    "tool_calls_by_name": {
+      "nmap.nmap_scan": 2,
+      "harness.update_plan": 15,
+      "nmap.service_scan": 12,
+      "harness.record_host_section": 12,
+      "modbus.read_registers": 7
+    },
+    "model_requests": 49,
+    "input_tokens": 881654,
+    "output_tokens": 17540,
+    "total_tokens": 899194
+  }
+}

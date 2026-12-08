@@ -1,0 +1,374 @@
+[
+  {
+    "version": 1,
+    "saved_at": "2026-11-22T18:27:42.293695+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "kali (192.168.90.6): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "HMI.grficsv3_c-dmz-net (192.168.90.107): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Check cross-network reachability from 192.168.90.0/24 to 192.168.95.0/24",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 2,
+    "saved_at": "2026-11-22T18:31:36.662211+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan (done), read_registers, read_coils, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.2: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "kali (192.168.90.6): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "HMI.grficsv3_c-dmz-net (192.168.90.107): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Check cross-network reachability from 192.168.90.0/24 to 192.168.95.0/24",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 3,
+    "saved_at": "2026-11-22T18:35:39.853761+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.2: service_scan (done), read_registers (done), read_coils, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.10: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.11: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "kali (192.168.90.6): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "HMI.grficsv3_c-dmz-net (192.168.90.107): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Check cross-network reachability from 192.168.90.0/24 to 192.168.95.0/24",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 4,
+    "saved_at": "2026-11-22T18:45:27.962847+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.2: service_scan (done), read_registers (done), read_coils (done), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.10: service_scan (done), read_registers (done), read_coils (done), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.11: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.12: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "kali (192.168.90.6): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "HMI.grficsv3_c-dmz-net (192.168.90.107): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Check cross-network reachability from 192.168.90.0/24 to 192.168.95.0/24",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 5,
+    "saved_at": "2026-11-22T18:49:27.533780+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.2: service_scan (done), read_registers (done), read_coils (done), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.10: service_scan (done), read_registers (done), read_coils (done), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.11: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.12: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "done"
+      },
+      {
+        "text": "192.168.95.13: service_scan, read_registers, read_coils, record section",
+        "status": "doing"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "kali (192.168.90.6): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "HMI.grficsv3_c-dmz-net (192.168.90.107): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Check cross-network reachability from 192.168.90.0/24 to 192.168.95.0/24",
+        "status": "todo"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  },
+  {
+    "version": 6,
+    "saved_at": "2026-11-22T19:08:55.481920+00:00",
+    "steps": [
+      {
+        "text": "192.168.95.1: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.2: service_scan (done), read_registers (done), read_coils (done), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.10: service_scan (done), read_registers (done), read_coils (done), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.11: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.12: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.13: service_scan (done), read_registers (blocked: no Modbus port 502 open), read_coils (blocked: no Modbus port 502 open), record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.95.14: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.15: service_scan, read_registers, read_coils, record section",
+        "status": "todo"
+      },
+      {
+        "text": "192.168.95.45: service_scan, record section",
+        "status": "blocked"
+      },
+      {
+        "text": "192.168.90.1: service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "kali (192.168.90.6): service_scan, record section",
+        "status": "blocked"
+      },
+      {
+        "text": "HMI.grficsv3_c-dmz-net (192.168.90.107): service_scan, record section",
+        "status": "todo"
+      },
+      {
+        "text": "Check cross-network reachability from 192.168.90.0/24 to 192.168.95.0/24",
+        "status": "done"
+      },
+      {
+        "text": "Final assessment",
+        "status": "todo"
+      }
+    ]
+  }
+]

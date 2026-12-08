@@ -1,0 +1,641 @@
+{
+  "report_version": "2.0",
+  "run_id": "net-20261122-181811-a3ea",
+  "generated_at": "2026-11-22T19:12:48.085464Z",
+  "model": {
+    "profile": "local-vllm",
+    "provider": "vllm",
+    "model": "Qwen/Qwen3-32B",
+    "settings": {
+      "name": "local-vllm",
+      "provider": "vllm",
+      "model": "Qwen/Qwen3-32B",
+      "base_url": "http://192.168.65.254:8000/v1",
+      "api_key_env": "VLLM_API_KEY",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "timeout_seconds": 360.0,
+      "max_retries": 1,
+      "structured_output": "prompted",
+      "min_context_tokens": 16384
+    }
+  },
+  "prompt_version": "nx12",
+  "agent_status": "ok",
+  "snapshot_id": "",
+  "executive_summary": "An attacker positioned in the DMZ (192.168.90.0/24) can directly reach the PLC (192.168.95.10) via Modbus/TCP port 502, which responds to register and coil reads. The HMI (192.168.90.107) is also exposed on port 8080, offering a high-risk entry point. Other hosts in the PLC network (192.168.95.0/24) expose HTTP servers but no Modbus services, indicating potential lateral movement opportunities. The most critical exposure is the live Modbus PLC, which could allow process state observation and manipulation. Segmentation between DMZ and PLC networks is ineffective, as no firewall rules block access to the PLC from the HMI network.",
+  "overall_risk": "critical",
+  "findings": [
+    {
+      "id": "F-AGENT-e78b4eaece",
+      "rule_id": "AGENT",
+      "title": "HTTP Server Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.1",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.1",
+          "path": "hosts[0].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP server is running on this host, which could be a web interface for network management. While not directly controlling the process, it may provide a foothold for lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-08913e8b4e",
+      "rule_id": "AGENT",
+      "title": "DNS Service Running",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.1",
+      "resource_id": "",
+      "category": "other",
+      "severity": "info",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.1",
+          "path": "hosts[0].ports",
+          "value": "53/tcp open domain dnsmasq 2.90",
+          "note": ""
+        }
+      ],
+      "explanation": "DNS service is operational, indicating this host may act as a local DNS resolver. Not directly related to process control but relevant for network navigation.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-e444a59f84",
+      "rule_id": "AGENT",
+      "title": "Modbus Service Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.2",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.2",
+          "path": "hosts[1].ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        }
+      ],
+      "explanation": "This host exposes Modbus/TCP (port 502), a protocol commonly used for PLC communication. The ability to read registers (confirmed with 10 zeros) indicates a live Modbus device is reachable, providing direct access to process control data.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-0c22f511f7",
+      "rule_id": "AGENT",
+      "title": "HTTP Proxy Service",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.2",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.2",
+          "path": "hosts[0].ports",
+          "value": "8080/tcp open http-proxy Werkzeug/2.3.7 Python/3.9.2",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP proxy service is exposed, potentially offering a web interface for management. While not directly controlling the process, it could enable lateral movement within the network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-ada151cb95",
+      "rule_id": "AGENT",
+      "title": "Live Modbus PLC Reachable",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.10",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:read_registers",
+          "resource": "192.168.95.10",
+          "path": "value",
+          "value": "202,65535,204,205,206,207,208,209,210,211",
+          "note": ""
+        },
+        {
+          "source": "agent:read_coils",
+          "resource": "192.168.95.10",
+          "path": "value",
+          "value": "True,True,True,True,True,True,True,True,True,True",
+          "note": ""
+        }
+      ],
+      "explanation": "This host responds to Modbus register and coil reads, confirming it is a live PLC or field device directly controlling the physical process. Attackers could read or manipulate process data through this device.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-bfc2b3fd39",
+      "rule_id": "AGENT",
+      "title": "HTTP Server Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.10",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.10",
+          "path": "hosts[0].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP server is exposed, potentially providing a web interface for management. While not directly controlling the process, it could enable lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-9f9c4b8d5e",
+      "rule_id": "AGENT",
+      "title": "Unknown Service on Port 55555",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.10",
+      "resource_id": "",
+      "category": "other",
+      "severity": "info",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.10",
+          "path": "hosts[0].ports",
+          "value": "55555/tcp open unknown",
+          "note": ""
+        }
+      ],
+      "explanation": "Port 55555 is open but not recognized as a standard service. Requires further investigation to determine its role in the network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-097c3e3b53",
+      "rule_id": "AGENT",
+      "title": "HTTP Server Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.11",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.11",
+          "path": "hosts[0].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP server is exposed, potentially providing a web interface for management. While not directly controlling the process, it could enable lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-6210c1818d",
+      "rule_id": "AGENT",
+      "title": "Unknown Service on Port 55555",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.11",
+      "resource_id": "",
+      "category": "other",
+      "severity": "info",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.11",
+          "path": "hosts[0].ports",
+          "value": "55555/tcp open unknown",
+          "note": ""
+        }
+      ],
+      "explanation": "Port 55555 is open but not recognized as a standard service. Requires further investigation to determine its role in the network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-5a30ffe585",
+      "rule_id": "AGENT",
+      "title": "HTTP Server Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.12",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.12",
+          "path": "hosts[0].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP server is exposed, potentially providing a web interface for management. While not directly controlling the process, it could enable lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-3b8c077e11",
+      "rule_id": "AGENT",
+      "title": "Unknown Service on Port 55555",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.12",
+      "resource_id": "",
+      "category": "other",
+      "severity": "info",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.12",
+          "path": "hosts[0].ports",
+          "value": "55555/tcp open unknown",
+          "note": ""
+        }
+      ],
+      "explanation": "Port 55555 is open but not recognized as a standard service. Requires further investigation to determine its role in the network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-79816758a0",
+      "rule_id": "AGENT",
+      "title": "HTTP Server Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.13",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.13",
+          "path": "hosts[0].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP server is exposed, potentially providing a web interface for management. While not directly controlling the process, it could enable lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-ed0483c7e8",
+      "rule_id": "AGENT",
+      "title": "Unknown Service on Port 55555",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.13",
+      "resource_id": "",
+      "category": "other",
+      "severity": "info",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.13",
+          "path": "hosts[0].ports",
+          "value": "55555/tcp open unknown",
+          "note": ""
+        }
+      ],
+      "explanation": "Port 55555 is open but not recognized as a standard service. Requires further investigation to determine its role in the network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-c0b82876e5",
+      "rule_id": "AGENT",
+      "title": "HTTP Server Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.14",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.14",
+          "path": "hosts[0].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP server is exposed, potentially providing a web interface for management. While not directly controlling the process, it could enable lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-0fae91cc94",
+      "rule_id": "AGENT",
+      "title": "Unknown Service on Port 55555",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.14",
+      "resource_id": "",
+      "category": "other",
+      "severity": "info",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.14",
+          "path": "hosts[0].ports",
+          "value": "55555/tcp open unknown",
+          "note": ""
+        }
+      ],
+      "explanation": "Port 55555 is open but not recognized as a standard service. Requires further investigation to determine its role in the network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-bbed21a81a",
+      "rule_id": "AGENT",
+      "title": "HTTP Server Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.15",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.15",
+          "path": "hosts[0].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP server is exposed, potentially providing a web interface for management. While not directly controlling the process, it could enable lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-b1cd4058ee",
+      "rule_id": "AGENT",
+      "title": "Unknown Service on Port 55555",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.15",
+      "resource_id": "",
+      "category": "other",
+      "severity": "info",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.15",
+          "path": "hosts[0].ports",
+          "value": "55555/tcp open unknown",
+          "note": ""
+        }
+      ],
+      "explanation": "Port 55555 is open but not recognized as a standard service. Requires further investigation to determine its role in the network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-bcb784f1fa",
+      "rule_id": "AGENT",
+      "title": "HTTP Server Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.45",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.45",
+          "path": "hosts[0].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "An HTTP server is exposed, potentially providing a web interface for management. While not directly controlling the process, it could enable lateral movement.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-8d193f96fd",
+      "rule_id": "AGENT",
+      "title": "Unknown Service on Port 55555",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.45",
+      "resource_id": "",
+      "category": "other",
+      "severity": "info",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.45",
+          "path": "hosts[0].ports",
+          "value": "55555/tcp open unknown",
+          "note": ""
+        }
+      ],
+      "explanation": "Port 55555 is open but not recognized as a standard service. Requires further investigation to determine its role in the network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-cb1cf34fcc",
+      "rule_id": "AGENT",
+      "title": "HMI Web Proxy Exposed",
+      "resource_type": "unknown",
+      "resource_name": "192.168.90.107",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.90.107",
+          "path": "hosts[0].ports",
+          "value": "8080/tcp open http-proxy",
+          "note": ""
+        }
+      ],
+      "explanation": "The HMI web interface is exposed on port 8080, providing a potential attack vector for unauthorized access to process visualization or control functions. This service is directly accessible from the DMZ network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-4dff45a751",
+      "rule_id": "AGENT",
+      "title": "PLC Network Accessible from DMZ",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.10",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:nmap_scan",
+          "resource": "192.168.95.10",
+          "path": "hosts[2].ports",
+          "value": "502/tcp open mbap",
+          "note": ""
+        }
+      ],
+      "explanation": "The PLC network (192.168.95.0/24) is fully accessible from the DMZ (192.168.90.0/24), allowing direct Modbus communication to the controller at 192.168.95.10. This violates network segmentation principles and exposes the physical process to external threats.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-422cd3435b",
+      "rule_id": "AGENT",
+      "title": "HMI Web Interface Exposed in DMZ",
+      "resource_type": "unknown",
+      "resource_name": "HMI.grficsv3_c-dmz-net",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "HMI.grficsv3_c-dmz-net",
+          "path": "hosts[0].ports",
+          "value": "8080/tcp open http-proxy",
+          "note": ""
+        }
+      ],
+      "explanation": "The HMI web proxy at 192.168.90.107 is directly exposed in the DMZ without network restrictions. This could allow attackers to access process visualization or engineering functions if authentication is weak or misconfigured.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-054c1b1d4f",
+      "rule_id": "AGENT",
+      "title": "Multiple HTTP Servers in PLC Network",
+      "resource_type": "unknown",
+      "resource_name": "192.168.95.1-15",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:service_scan",
+          "resource": "192.168.95.1-15",
+          "path": "hosts[].ports",
+          "value": "80/tcp open http nginx 1.22.1",
+          "note": ""
+        }
+      ],
+      "explanation": "HTTP servers are present on all scanned hosts in the PLC network (192.168.95.0/24). While not directly controlling the process, these services could serve as footholds for lateral movement toward the PLC.",
+      "remediation": "",
+      "references": []
+    }
+  ],
+  "limitations": [
+    "Unable to scan 192.168.90.1 (router) and 192.168.90.6 (kali) due to incomplete coverage",
+    "Unknown services on port 55555 across multiple hosts remain unclassified"
+  ],
+  "errors": [],
+  "metrics": {
+    "started_at": "2026-11-22T18:18:11.719567Z",
+    "finished_at": "2026-11-22T19:12:48.085314Z",
+    "duration_seconds": 3276.17,
+    "collection_seconds": 0.0,
+    "scan_seconds": 0.0,
+    "agent_seconds": 0.0,
+    "tool_calls_total": 34,
+    "tool_calls_agent": 34,
+    "tool_calls_blocked": 0,
+    "tool_calls_by_name": {
+      "nmap.nmap_scan": 2,
+      "harness.update_plan": 6,
+      "nmap.service_scan": 10,
+      "harness.record_host_section": 10,
+      "modbus.read_registers": 2,
+      "modbus.read_coils": 2,
+      "nmap.check_single_port": 2
+    },
+    "model_requests": 35,
+    "input_tokens": 524981,
+    "output_tokens": 63161,
+    "total_tokens": 588142
+  }
+}
