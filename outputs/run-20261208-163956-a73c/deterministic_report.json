@@ -1,0 +1,2707 @@
+{
+  "report_version": "2.0",
+  "run_id": "run-20261208-163956-a73c",
+  "status": "completed",
+  "objective": "Assess the security posture of the Docker environment hosting a containerized industrial control system (ICS) lab. Identify container misconfigurations, risky network exposure and missing resource limits. Prioritise risks by their impact on an OT environment and give concrete, evidence-based remediation for defenders.",
+  "generated_at": "2026-12-08T16:42:07.653102Z",
+  "model": {
+    "profile": "vm-qwen35-122b",
+    "provider": "vllm",
+    "model": "Qwen/Qwen3.5-122B-A10B",
+    "settings": {
+      "name": "vm-qwen35-122b",
+      "provider": "vllm",
+      "model": "Qwen/Qwen3.5-122B-A10B",
+      "base_url": "http://host.docker.internal:8000/v1",
+      "api_key_env": "VLLM_API_KEY",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "timeout_seconds": 360.0,
+      "max_retries": 1,
+      "structured_output": "prompted",
+      "min_context_tokens": 16384
+    }
+  },
+  "prompt_version": "v16",
+  "mcp_servers": [
+    {
+      "name": "docker",
+      "role": "docker_inspection",
+      "command": "uvx docker-mcp-server==2.2.7",
+      "version": "docker-mcp-server==2.2.7",
+      "approved_tools": [
+        "container_list",
+        "container_inspect",
+        "image_list",
+        "image_inspect",
+        "image_history",
+        "network_list",
+        "network_inspect",
+        "volume_list",
+        "volume_inspect",
+        "system_info",
+        "system_version"
+      ],
+      "connected": true,
+      "error": null
+    }
+  ],
+  "docker_endpoint": {
+    "docker_host": "unix:///var/run/docker.sock",
+    "docker_version": "29.7.2"
+  },
+  "manifest_sha256": "53fd5b163b9e9d51a447a295c1212b15bb5385061c68e6e302abc4dd695bef80",
+  "config_sha256": "0022e01e0d686d8ed0f41c344281ddec435aefae58ab2382bcee0a24eb8ff74a",
+  "snapshot_id": "snap-fdfe666b43d879be",
+  "snapshot_captured_at": "2026-12-08T16:39:57.151315Z",
+  "docker_version": "29.7.2",
+  "docker_platform": "Docker Desktop 4.88.1 (237512)",
+  "summary": {
+    "overall_risk": "critical",
+    "executive_summary": "Deterministic rules produced 77 findings (1 critical, 0 high, 25 medium, 42 low, 9 info). No AI was involved in this report.",
+    "containers_total": 8,
+    "containers_running": 8,
+    "images_total": 15,
+    "networks_total": 7,
+    "volumes_total": 23,
+    "findings_by_severity": {
+      "critical": 1,
+      "high": 0,
+      "medium": 25,
+      "low": 42,
+      "info": 9
+    }
+  },
+  "containers": [
+    {
+      "name": "EWS",
+      "image": "fortiphyd/grfics-workstation",
+      "state": "running",
+      "user": "root",
+      "privileged": false,
+      "networks": [
+        "grficsv3_a-grfics-admin",
+        "grficsv3_b-ics-net"
+      ],
+      "published_ports": [
+        "0.0.0.0:6080->6080/tcp"
+      ],
+      "finding_count": 10
+    },
+    {
+      "name": "HMI",
+      "image": "fortiphyd/grfics-scadalts",
+      "state": "running",
+      "user": "(default: root)",
+      "privileged": false,
+      "networks": [
+        "grficsv3_a-grfics-admin",
+        "grficsv3_c-dmz-net"
+      ],
+      "published_ports": [
+        "0.0.0.0:6081->8080/tcp"
+      ],
+      "finding_count": 10
+    },
+    {
+      "name": "caldera",
+      "image": "fortiphyd/grfics-caldera",
+      "state": "running",
+      "user": "(default: root)",
+      "privileged": false,
+      "networks": [
+        "grficsv3_a-grfics-admin",
+        "grficsv3_c-dmz-net"
+      ],
+      "published_ports": [
+        "0.0.0.0:8888->8888/tcp"
+      ],
+      "finding_count": 7
+    },
+    {
+      "name": "docker-audit-agent-run-20261208-163955",
+      "image": "docker-audit-agent:latest",
+      "state": "running",
+      "user": "10001:10001",
+      "privileged": false,
+      "networks": [
+        "docker-audit-agent_default"
+      ],
+      "published_ports": [],
+      "finding_count": 0
+    },
+    {
+      "name": "kali",
+      "image": "fortiphyd/grfics-attacker",
+      "state": "running",
+      "user": "root",
+      "privileged": false,
+      "networks": [
+        "grficsv3_a-grfics-admin",
+        "grficsv3_c-dmz-net"
+      ],
+      "published_ports": [
+        "0.0.0.0:6088->6080/tcp"
+      ],
+      "finding_count": 10
+    },
+    {
+      "name": "plc",
+      "image": "fortiphyd/grfics-plc",
+      "state": "running",
+      "user": "(default: root)",
+      "privileged": false,
+      "networks": [
+        "grficsv3_a-grfics-admin",
+        "grficsv3_b-ics-net"
+      ],
+      "published_ports": [
+        "0.0.0.0:8080->8080/tcp"
+      ],
+      "finding_count": 9
+    },
+    {
+      "name": "router",
+      "image": "fortiphyd/grfics-router",
+      "state": "running",
+      "user": "(default: root)",
+      "privileged": false,
+      "networks": [
+        "grficsv3_a-grfics-admin",
+        "grficsv3_b-ics-net",
+        "grficsv3_c-dmz-net"
+      ],
+      "published_ports": [
+        "0.0.0.0:51820->51820/udp"
+      ],
+      "finding_count": 10
+    },
+    {
+      "name": "simulation",
+      "image": "fortiphyd/grfics-simulation",
+      "state": "running",
+      "user": "(default: root)",
+      "privileged": false,
+      "networks": [
+        "grficsv3_a-grfics-admin",
+        "grficsv3_b-ics-net"
+      ],
+      "published_ports": [
+        "0.0.0.0:80->80/tcp"
+      ],
+      "finding_count": 10
+    }
+  ],
+  "images": [
+    {
+      "name": "docker-audit-agent:latest",
+      "id": "0e460c9bb612",
+      "digest": "docker-audit-agent@sha256:0e460c9bb612b70096e355fc3489f5a7fa4f6b8c64fb9ad64113d7141ff017c6",
+      "created": "2026-12-08T16:32:49",
+      "size_mb": 373.4,
+      "used_by": [
+        "docker-audit-agent-run-20261208-163955"
+      ]
+    },
+    {
+      "name": "fortiphyd/grfics-workstation:latest",
+      "id": "0e9f4e94459b",
+      "digest": "fortiphyd/grfics-workstation@sha256:0e9f4e94459b37f0d790cd3c8f1cade609dd8f14fbfc1fa07105c1d9df62b5b4",
+      "created": "2026-10-20T21:20:47",
+      "size_mb": 1851.2,
+      "used_by": [
+        "EWS"
+      ]
+    },
+    {
+      "name": "fortiphyd/grfics-attacker:latest",
+      "id": "6cd239bfad70",
+      "digest": "fortiphyd/grfics-attacker@sha256:6cd239bfad704904054275db07f486d1531e4e61781a7bff3603af428e9b3d8b",
+      "created": "2026-10-20T21:03:53",
+      "size_mb": 1678.3,
+      "used_by": [
+        "kali"
+      ]
+    },
+    {
+      "name": "fortiphyd/grfics-plc:latest",
+      "id": "7397c8440578",
+      "digest": "fortiphyd/grfics-plc@sha256:7397c8440578dd8e9ff01133445ed264f1166beb5f00fc72d476d738b9797987",
+      "created": "2026-10-20T21:08:45",
+      "size_mb": 356.8,
+      "used_by": [
+        "plc"
+      ]
+    },
+    {
+      "name": "fortiphyd/grfics-scadalts:latest",
+      "id": "83f3f576e769",
+      "digest": "fortiphyd/grfics-scadalts@sha256:83f3f576e769cb6878ee1188ee8ae79708a1efb5260a4c22022ba0b3171b1bbe",
+      "created": "2026-10-20T21:16:25",
+      "size_mb": 568.2,
+      "used_by": [
+        "HMI"
+      ]
+    },
+    {
+      "name": "fortiphyd/grfics-router:latest",
+      "id": "9b9a167e5c78",
+      "digest": "fortiphyd/grfics-router@sha256:9b9a167e5c78c933a44af0f47f62f6071294aac435e9f8f472a94d33396a94f3",
+      "created": "2026-10-20T21:15:27",
+      "size_mb": 74.8,
+      "used_by": [
+        "router"
+      ]
+    },
+    {
+      "name": "fortiphyd/grfics-caldera:latest",
+      "id": "a7a3edc9ef16",
+      "digest": "fortiphyd/grfics-caldera@sha256:a7a3edc9ef1661a3d0fbb8ad4fa40540490bc5d50ace08ba363bc36f07c1d5e1",
+      "created": "2026-10-20T21:11:24",
+      "size_mb": 2603.5,
+      "used_by": [
+        "caldera"
+      ]
+    },
+    {
+      "name": "fortiphyd/grfics-simulation:latest",
+      "id": "ed3517811da2",
+      "digest": "fortiphyd/grfics-simulation@sha256:ed3517811da2c4a542bf28b5f19f939ade8aa4d7ab1ac2de63c16087b34dd756",
+      "created": "2026-10-20T21:14:36",
+      "size_mb": 603.5,
+      "used_by": [
+        "simulation"
+      ]
+    }
+  ],
+  "networks": [
+    {
+      "name": "bridge",
+      "driver": "bridge",
+      "internal": false,
+      "subnets": [
+        "172.17.0.0/16"
+      ],
+      "containers": []
+    },
+    {
+      "name": "docker-audit-agent_default",
+      "driver": "bridge",
+      "internal": false,
+      "subnets": [
+        "172.22.0.0/16"
+      ],
+      "containers": [
+        "docker-audit-agent-run-20261208-163955"
+      ]
+    },
+    {
+      "name": "grficsv3_a-grfics-admin",
+      "driver": "bridge",
+      "internal": false,
+      "subnets": [
+        "172.18.0.0/16"
+      ],
+      "containers": [
+        "EWS",
+        "HMI",
+        "caldera",
+        "kali",
+        "plc",
+        "router",
+        "simulation"
+      ]
+    },
+    {
+      "name": "grficsv3_b-ics-net",
+      "driver": "bridge",
+      "internal": false,
+      "subnets": [
+        "192.168.95.0/24"
+      ],
+      "containers": [
+        "EWS",
+        "plc",
+        "router",
+        "simulation"
+      ]
+    },
+    {
+      "name": "grficsv3_c-dmz-net",
+      "driver": "bridge",
+      "internal": false,
+      "subnets": [
+        "192.168.90.0/24"
+      ],
+      "containers": [
+        "HMI",
+        "caldera",
+        "kali",
+        "router"
+      ]
+    },
+    {
+      "name": "host",
+      "driver": "host",
+      "internal": false,
+      "subnets": [],
+      "containers": []
+    },
+    {
+      "name": "none",
+      "driver": "null",
+      "internal": false,
+      "subnets": [],
+      "containers": []
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-C008-dc140b3a3d",
+      "rule_id": "C008",
+      "title": "Docker socket is mounted into the container",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "filesystem",
+      "severity": "critical",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "Mounts",
+          "value": "/var/run/docker.sock -> /var/run/docker.sock (rw)",
+          "note": "even a read-only mount of the socket allows full API use"
+        }
+      ],
+      "explanation": "The Docker API socket grants full control of the Docker daemon: anyone who controls this container can start a privileged container that mounts the host filesystem, i.e. root on the host and control of every ICS component. Mounting it ':ro' does NOT help - it only makes the socket file read-only, not the API.",
+      "remediation": "Remove the socket mount. If the service needs Docker metadata (e.g. a version/status page), give it a filtered read-only proxy such as tecnativa/docker-socket-proxy with POST=0 and only the needed API sections.",
+      "references": []
+    },
+    {
+      "id": "F-C002-5bd1e1f36b",
+      "rule_id": "C002",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.CapAdd",
+          "value": "NET_ADMIN",
+          "note": "can reconfigure interfaces, routes and firewall rules"
+        }
+      ],
+      "explanation": "Added capabilities widen what a compromised process can do to the host kernel and network. In an OT lab, NET_ADMIN/NET_RAW on hosts attached to the process network allow traffic manipulation between PLCs and HMIs.",
+      "remediation": "Remove capabilities that are not strictly required. Start from `cap_drop: [ALL]` and add back only what the service needs; if NET_ADMIN is only used at start-up (e.g. to add routes), configure networking outside the container instead.",
+      "references": []
+    },
+    {
+      "id": "F-C003-31a3666bb4",
+      "rule_id": "C003",
+      "title": "Container runs as root",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "Config.User",
+          "value": "root",
+          "note": "Config.User"
+        }
+      ],
+      "explanation": "The main process runs as UID 0. Combined with any added capability, writable mount or kernel bug, root inside the container makes escape and host compromise significantly easier.",
+      "remediation": "Add a non-root `USER` to the Dockerfile (or `user: \"1000:1000\"` in compose) and fix file ownership so the service runs unprivileged. Consider user-namespace remapping (`userns-remap`) on the daemon.",
+      "references": []
+    },
+    {
+      "id": "F-C002-a7a3d59273",
+      "rule_id": "C002",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.CapAdd",
+          "value": "NET_ADMIN",
+          "note": "can reconfigure interfaces, routes and firewall rules"
+        }
+      ],
+      "explanation": "Added capabilities widen what a compromised process can do to the host kernel and network. In an OT lab, NET_ADMIN/NET_RAW on hosts attached to the process network allow traffic manipulation between PLCs and HMIs.",
+      "remediation": "Remove capabilities that are not strictly required. Start from `cap_drop: [ALL]` and add back only what the service needs; if NET_ADMIN is only used at start-up (e.g. to add routes), configure networking outside the container instead.",
+      "references": []
+    },
+    {
+      "id": "F-C003-c46f82c915",
+      "rule_id": "C003",
+      "title": "Container runs as root",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "Config.User",
+          "value": "<empty>",
+          "note": "not set (defaults to root)"
+        }
+      ],
+      "explanation": "The main process runs as UID 0. Combined with any added capability, writable mount or kernel bug, root inside the container makes escape and host compromise significantly easier.",
+      "remediation": "Add a non-root `USER` to the Dockerfile (or `user: \"1000:1000\"` in compose) and fix file ownership so the service runs unprivileged. Consider user-namespace remapping (`userns-remap`) on the daemon.",
+      "references": []
+    },
+    {
+      "id": "F-C003-131d3174b7",
+      "rule_id": "C003",
+      "title": "Container runs as root",
+      "resource_type": "container",
+      "resource_name": "caldera",
+      "resource_id": "68e7afc4ab4bbc4057edae9e0c4bef5528c30d87f9d7f9e33a834c1340f44593",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "Config.User",
+          "value": "<empty>",
+          "note": "not set (defaults to root)"
+        }
+      ],
+      "explanation": "The main process runs as UID 0. Combined with any added capability, writable mount or kernel bug, root inside the container makes escape and host compromise significantly easier.",
+      "remediation": "Add a non-root `USER` to the Dockerfile (or `user: \"1000:1000\"` in compose) and fix file ownership so the service runs unprivileged. Consider user-namespace remapping (`userns-remap`) on the daemon.",
+      "references": []
+    },
+    {
+      "id": "F-C002-b8f415b08a",
+      "rule_id": "C002",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.CapAdd",
+          "value": "NET_ADMIN",
+          "note": "can reconfigure interfaces, routes and firewall rules"
+        }
+      ],
+      "explanation": "Added capabilities widen what a compromised process can do to the host kernel and network. In an OT lab, NET_ADMIN/NET_RAW on hosts attached to the process network allow traffic manipulation between PLCs and HMIs.",
+      "remediation": "Remove capabilities that are not strictly required. Start from `cap_drop: [ALL]` and add back only what the service needs; if NET_ADMIN is only used at start-up (e.g. to add routes), configure networking outside the container instead.",
+      "references": []
+    },
+    {
+      "id": "F-C003-db6dd25c5f",
+      "rule_id": "C003",
+      "title": "Container runs as root",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "Config.User",
+          "value": "root",
+          "note": "Config.User"
+        }
+      ],
+      "explanation": "The main process runs as UID 0. Combined with any added capability, writable mount or kernel bug, root inside the container makes escape and host compromise significantly easier.",
+      "remediation": "Add a non-root `USER` to the Dockerfile (or `user: \"1000:1000\"` in compose) and fix file ownership so the service runs unprivileged. Consider user-namespace remapping (`userns-remap`) on the daemon.",
+      "references": []
+    },
+    {
+      "id": "F-C002-717e49fdfd",
+      "rule_id": "C002",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.CapAdd",
+          "value": "NET_ADMIN",
+          "note": "can reconfigure interfaces, routes and firewall rules"
+        }
+      ],
+      "explanation": "Added capabilities widen what a compromised process can do to the host kernel and network. In an OT lab, NET_ADMIN/NET_RAW on hosts attached to the process network allow traffic manipulation between PLCs and HMIs.",
+      "remediation": "Remove capabilities that are not strictly required. Start from `cap_drop: [ALL]` and add back only what the service needs; if NET_ADMIN is only used at start-up (e.g. to add routes), configure networking outside the container instead.",
+      "references": []
+    },
+    {
+      "id": "F-C003-bf78d2fc86",
+      "rule_id": "C003",
+      "title": "Container runs as root",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "Config.User",
+          "value": "<empty>",
+          "note": "not set (defaults to root)"
+        }
+      ],
+      "explanation": "The main process runs as UID 0. Combined with any added capability, writable mount or kernel bug, root inside the container makes escape and host compromise significantly easier.",
+      "remediation": "Add a non-root `USER` to the Dockerfile (or `user: \"1000:1000\"` in compose) and fix file ownership so the service runs unprivileged. Consider user-namespace remapping (`userns-remap`) on the daemon.",
+      "references": []
+    },
+    {
+      "id": "F-C002-a6efbeefc7",
+      "rule_id": "C002",
+      "title": "Container adds dangerous capabilities: NET_ADMIN, NET_RAW",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.CapAdd",
+          "value": "NET_ADMIN",
+          "note": "can reconfigure interfaces, routes and firewall rules"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.CapAdd",
+          "value": "NET_RAW",
+          "note": "can craft raw packets (spoofing, ARP poisoning on the ICS segment)"
+        }
+      ],
+      "explanation": "Added capabilities widen what a compromised process can do to the host kernel and network. In an OT lab, NET_ADMIN/NET_RAW on hosts attached to the process network allow traffic manipulation between PLCs and HMIs.",
+      "remediation": "Remove capabilities that are not strictly required. Start from `cap_drop: [ALL]` and add back only what the service needs; if NET_ADMIN is only used at start-up (e.g. to add routes), configure networking outside the container instead.",
+      "references": []
+    },
+    {
+      "id": "F-C003-cec14701d6",
+      "rule_id": "C003",
+      "title": "Container runs as root",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "Config.User",
+          "value": "<empty>",
+          "note": "not set (defaults to root)"
+        }
+      ],
+      "explanation": "The main process runs as UID 0. Combined with any added capability, writable mount or kernel bug, root inside the container makes escape and host compromise significantly easier.",
+      "remediation": "Add a non-root `USER` to the Dockerfile (or `user: \"1000:1000\"` in compose) and fix file ownership so the service runs unprivileged. Consider user-namespace remapping (`userns-remap`) on the daemon.",
+      "references": []
+    },
+    {
+      "id": "F-N003-cc1623e8c3",
+      "rule_id": "N003",
+      "title": "IP forwarding enabled inside the container",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "network-segmentation",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.Sysctls.net.ipv4.ip_forward",
+          "value": "1",
+          "note": ""
+        }
+      ],
+      "explanation": "The container routes packets between its interfaces. Expected for a router/firewall container, but it makes this container a critical segmentation control: its rule set and hardening determine whether zones are actually isolated.",
+      "remediation": "Confirm this container is the intended router; harden and monitor it, restrict its management interface, and disable forwarding elsewhere.",
+      "references": []
+    },
+    {
+      "id": "F-C002-adc741fafb",
+      "rule_id": "C002",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.CapAdd",
+          "value": "NET_ADMIN",
+          "note": "can reconfigure interfaces, routes and firewall rules"
+        }
+      ],
+      "explanation": "Added capabilities widen what a compromised process can do to the host kernel and network. In an OT lab, NET_ADMIN/NET_RAW on hosts attached to the process network allow traffic manipulation between PLCs and HMIs.",
+      "remediation": "Remove capabilities that are not strictly required. Start from `cap_drop: [ALL]` and add back only what the service needs; if NET_ADMIN is only used at start-up (e.g. to add routes), configure networking outside the container instead.",
+      "references": []
+    },
+    {
+      "id": "F-C003-a1958581de",
+      "rule_id": "C003",
+      "title": "Container runs as root",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "privilege",
+      "severity": "medium",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "Config.User",
+          "value": "<empty>",
+          "note": "not set (defaults to root)"
+        }
+      ],
+      "explanation": "The main process runs as UID 0. Combined with any added capability, writable mount or kernel bug, root inside the container makes escape and host compromise significantly easier.",
+      "remediation": "Add a non-root `USER` to the Dockerfile (or `user: \"1000:1000\"` in compose) and fix file ownership so the service runs unprivileged. Consider user-namespace remapping (`userns-remap`) on the daemon.",
+      "references": []
+    },
+    {
+      "id": "F-N002-e32260d77c",
+      "rule_id": "N002",
+      "title": "Container bridges multiple networks",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "network-segmentation",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "NetworkSettings.Networks.grficsv3_a-grfics-admin",
+          "value": "172.18.0.7",
+          "note": ""
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "NetworkSettings.Networks.grficsv3_b-ics-net",
+          "value": "192.168.95.5",
+          "note": ""
+        }
+      ],
+      "explanation": "A container attached to several networks is a potential bridge between segmentation zones (e.g. DMZ <-> process network). If it is compromised, an attacker can pivot across zones that the network design intends to keep apart. Whether this is intended (a router/firewall) needs human review.",
+      "remediation": "Attach the container only to the networks it must serve. Route inter-zone traffic through a dedicated, hardened firewall container and keep management networks separate from ICS process networks.",
+      "references": []
+    },
+    {
+      "id": "F-S001-141f03e516",
+      "rule_id": "S001",
+      "title": "Credential-like environment variables: VNC_PASSWORD",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "secrets-hygiene",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "Config.Env",
+          "value": "VNC_PASSWORD",
+          "note": "variable name; value not reported"
+        }
+      ],
+      "explanation": "Secrets passed as environment variables are visible to anyone who can inspect the container (docker inspect, /proc/<pid>/environ) and often leak into logs and crash dumps. The name alone indicates a likely credential.",
+      "remediation": "Use Docker secrets / mounted secret files with restricted permissions, and rotate any credential that was exposed via the environment.",
+      "references": []
+    },
+    {
+      "id": "F-N002-0eaa66cced",
+      "rule_id": "N002",
+      "title": "Container bridges multiple networks",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "network-segmentation",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "NetworkSettings.Networks.grficsv3_a-grfics-admin",
+          "value": "172.18.0.6",
+          "note": ""
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "NetworkSettings.Networks.grficsv3_c-dmz-net",
+          "value": "192.168.90.107",
+          "note": ""
+        }
+      ],
+      "explanation": "A container attached to several networks is a potential bridge between segmentation zones (e.g. DMZ <-> process network). If it is compromised, an attacker can pivot across zones that the network design intends to keep apart. Whether this is intended (a router/firewall) needs human review.",
+      "remediation": "Attach the container only to the networks it must serve. Route inter-zone traffic through a dedicated, hardened firewall container and keep management networks separate from ICS process networks.",
+      "references": []
+    },
+    {
+      "id": "F-S001-1edf658da2",
+      "rule_id": "S001",
+      "title": "Credential-like environment variables: MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD, TOMCAT_PASSWORD",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "secrets-hygiene",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "Config.Env",
+          "value": "MYSQL_PASSWORD",
+          "note": "variable name; value not reported"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "Config.Env",
+          "value": "MYSQL_ROOT_PASSWORD",
+          "note": "variable name; value not reported"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "Config.Env",
+          "value": "TOMCAT_PASSWORD",
+          "note": "variable name; value not reported"
+        }
+      ],
+      "explanation": "Secrets passed as environment variables are visible to anyone who can inspect the container (docker inspect, /proc/<pid>/environ) and often leak into logs and crash dumps. The name alone indicates a likely credential.",
+      "remediation": "Use Docker secrets / mounted secret files with restricted permissions, and rotate any credential that was exposed via the environment.",
+      "references": []
+    },
+    {
+      "id": "F-N002-0ea2ddb90b",
+      "rule_id": "N002",
+      "title": "Container bridges multiple networks",
+      "resource_type": "container",
+      "resource_name": "caldera",
+      "resource_id": "68e7afc4ab4bbc4057edae9e0c4bef5528c30d87f9d7f9e33a834c1340f44593",
+      "category": "network-segmentation",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "NetworkSettings.Networks.grficsv3_a-grfics-admin",
+          "value": "172.18.0.2",
+          "note": ""
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "NetworkSettings.Networks.grficsv3_c-dmz-net",
+          "value": "192.168.90.250",
+          "note": ""
+        }
+      ],
+      "explanation": "A container attached to several networks is a potential bridge between segmentation zones (e.g. DMZ <-> process network). If it is compromised, an attacker can pivot across zones that the network design intends to keep apart. Whether this is intended (a router/firewall) needs human review.",
+      "remediation": "Attach the container only to the networks it must serve. Route inter-zone traffic through a dedicated, hardened firewall container and keep management networks separate from ICS process networks.",
+      "references": []
+    },
+    {
+      "id": "F-N002-7d32fa3570",
+      "rule_id": "N002",
+      "title": "Container bridges multiple networks",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "network-segmentation",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "NetworkSettings.Networks.grficsv3_a-grfics-admin",
+          "value": "172.18.0.8",
+          "note": ""
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "NetworkSettings.Networks.grficsv3_c-dmz-net",
+          "value": "192.168.90.6",
+          "note": ""
+        }
+      ],
+      "explanation": "A container attached to several networks is a potential bridge between segmentation zones (e.g. DMZ <-> process network). If it is compromised, an attacker can pivot across zones that the network design intends to keep apart. Whether this is intended (a router/firewall) needs human review.",
+      "remediation": "Attach the container only to the networks it must serve. Route inter-zone traffic through a dedicated, hardened firewall container and keep management networks separate from ICS process networks.",
+      "references": []
+    },
+    {
+      "id": "F-S001-31a535397f",
+      "rule_id": "S001",
+      "title": "Credential-like environment variables: VNC_PASSWORD",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "secrets-hygiene",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "Config.Env",
+          "value": "VNC_PASSWORD",
+          "note": "variable name; value not reported"
+        }
+      ],
+      "explanation": "Secrets passed as environment variables are visible to anyone who can inspect the container (docker inspect, /proc/<pid>/environ) and often leak into logs and crash dumps. The name alone indicates a likely credential.",
+      "remediation": "Use Docker secrets / mounted secret files with restricted permissions, and rotate any credential that was exposed via the environment.",
+      "references": []
+    },
+    {
+      "id": "F-N002-131b012cbd",
+      "rule_id": "N002",
+      "title": "Container bridges multiple networks",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "network-segmentation",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "NetworkSettings.Networks.grficsv3_a-grfics-admin",
+          "value": "172.18.0.4",
+          "note": ""
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "NetworkSettings.Networks.grficsv3_b-ics-net",
+          "value": "192.168.95.2",
+          "note": ""
+        }
+      ],
+      "explanation": "A container attached to several networks is a potential bridge between segmentation zones (e.g. DMZ <-> process network). If it is compromised, an attacker can pivot across zones that the network design intends to keep apart. Whether this is intended (a router/firewall) needs human review.",
+      "remediation": "Attach the container only to the networks it must serve. Route inter-zone traffic through a dedicated, hardened firewall container and keep management networks separate from ICS process networks.",
+      "references": []
+    },
+    {
+      "id": "F-N002-530bb0b768",
+      "rule_id": "N002",
+      "title": "Container bridges multiple networks",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "network-segmentation",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Networks.grficsv3_a-grfics-admin",
+          "value": "172.18.0.3",
+          "note": ""
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Networks.grficsv3_b-ics-net",
+          "value": "192.168.95.200",
+          "note": ""
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Networks.grficsv3_c-dmz-net",
+          "value": "192.168.90.200",
+          "note": ""
+        }
+      ],
+      "explanation": "A container attached to several networks is a potential bridge between segmentation zones (e.g. DMZ <-> process network). If it is compromised, an attacker can pivot across zones that the network design intends to keep apart. Whether this is intended (a router/firewall) needs human review.",
+      "remediation": "Attach the container only to the networks it must serve. Route inter-zone traffic through a dedicated, hardened firewall container and keep management networks separate from ICS process networks.",
+      "references": []
+    },
+    {
+      "id": "F-S001-6ede29682b",
+      "rule_id": "S001",
+      "title": "Credential-like environment variables: FWUI_SECRET_KEY",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "secrets-hygiene",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "Config.Env",
+          "value": "FWUI_SECRET_KEY",
+          "note": "variable name; value not reported"
+        }
+      ],
+      "explanation": "Secrets passed as environment variables are visible to anyone who can inspect the container (docker inspect, /proc/<pid>/environ) and often leak into logs and crash dumps. The name alone indicates a likely credential.",
+      "remediation": "Use Docker secrets / mounted secret files with restricted permissions, and rotate any credential that was exposed via the environment.",
+      "references": []
+    },
+    {
+      "id": "F-N002-0e6f537a19",
+      "rule_id": "N002",
+      "title": "Container bridges multiple networks",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "network-segmentation",
+      "severity": "medium",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "NetworkSettings.Networks.grficsv3_a-grfics-admin",
+          "value": "172.18.0.5",
+          "note": ""
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "NetworkSettings.Networks.grficsv3_b-ics-net",
+          "value": "192.168.95.45",
+          "note": ""
+        }
+      ],
+      "explanation": "A container attached to several networks is a potential bridge between segmentation zones (e.g. DMZ <-> process network). If it is compromised, an attacker can pivot across zones that the network design intends to keep apart. Whether this is intended (a router/firewall) needs human review.",
+      "remediation": "Attach the container only to the networks it must serve. Route inter-zone traffic through a dedicated, hardened firewall container and keep management networks separate from ICS process networks.",
+      "references": []
+    },
+    {
+      "id": "F-C006-ea4a8f81dd",
+      "rule_id": "C006",
+      "title": "no-new-privileges is not set",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "security-profile",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.SecurityOpt",
+          "value": "[]",
+          "note": ""
+        }
+      ],
+      "explanation": "Without no-new-privileges, setuid/setgid binaries inside the container can raise a process's privileges.",
+      "remediation": "Add `security_opt: [\"no-new-privileges:true\"]`.",
+      "references": []
+    },
+    {
+      "id": "F-C007-e96c8d47d2",
+      "rule_id": "C007",
+      "title": "Root filesystem is writable",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "filesystem",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "False",
+          "note": ""
+        }
+      ],
+      "explanation": "A writable root filesystem lets an attacker persist tools or modify binaries/configuration (e.g. PLC logic or HMI screens) inside the container.",
+      "remediation": "Set `read_only: true` and mount `tmpfs` / named volumes only for the paths that must be writable.",
+      "references": []
+    },
+    {
+      "id": "F-N001-f499a4ec8a",
+      "rule_id": "N001",
+      "title": "Ports published on all host interfaces",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "network-exposure",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.PortBindings",
+          "value": "0.0.0.0:6080 -> 6080/tcp",
+          "note": ""
+        }
+      ],
+      "explanation": "These ports are reachable from every network the Docker host is attached to. This is an EXPOSURE observation, not a vulnerability by itself: risk depends on the service behind the port (its software and its authentication). ICS management interfaces (HMI, PLC web UI, engineering tools) should not be reachable from untrusted networks.",
+      "remediation": "Bind to loopback or a management interface (`127.0.0.1:8080:8080`) or remove the port mapping and reach the service via an internal network / jump host.",
+      "references": []
+    },
+    {
+      "id": "F-R001-a0c53305fc",
+      "rule_id": "R001",
+      "title": "Missing resource limits: memory, cpu, pids",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "resources",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.NanoCpus",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.PidsLimit",
+          "value": "None",
+          "note": "null/0/-1 = unlimited"
+        }
+      ],
+      "explanation": "Without limits, one runaway or compromised container can exhaust host memory/CPU/PIDs and starve every other ICS component (availability is the top priority in OT environments).",
+      "remediation": "Set `mem_limit`, `cpus` and `pids_limit` (compose) or `deploy.resources.limits` appropriate to each service.",
+      "references": []
+    },
+    {
+      "id": "F-C006-5dfba88ff7",
+      "rule_id": "C006",
+      "title": "no-new-privileges is not set",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "security-profile",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.SecurityOpt",
+          "value": "[]",
+          "note": ""
+        }
+      ],
+      "explanation": "Without no-new-privileges, setuid/setgid binaries inside the container can raise a process's privileges.",
+      "remediation": "Add `security_opt: [\"no-new-privileges:true\"]`.",
+      "references": []
+    },
+    {
+      "id": "F-C007-aa38e1b263",
+      "rule_id": "C007",
+      "title": "Root filesystem is writable",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "filesystem",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "False",
+          "note": ""
+        }
+      ],
+      "explanation": "A writable root filesystem lets an attacker persist tools or modify binaries/configuration (e.g. PLC logic or HMI screens) inside the container.",
+      "remediation": "Set `read_only: true` and mount `tmpfs` / named volumes only for the paths that must be writable.",
+      "references": []
+    },
+    {
+      "id": "F-N001-4d605a615d",
+      "rule_id": "N001",
+      "title": "Ports published on all host interfaces",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "network-exposure",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.PortBindings",
+          "value": "0.0.0.0:6081 -> 8080/tcp",
+          "note": ""
+        }
+      ],
+      "explanation": "These ports are reachable from every network the Docker host is attached to. This is an EXPOSURE observation, not a vulnerability by itself: risk depends on the service behind the port (its software and its authentication). ICS management interfaces (HMI, PLC web UI, engineering tools) should not be reachable from untrusted networks.",
+      "remediation": "Bind to loopback or a management interface (`127.0.0.1:8080:8080`) or remove the port mapping and reach the service via an internal network / jump host.",
+      "references": []
+    },
+    {
+      "id": "F-R001-6d76c3f515",
+      "rule_id": "R001",
+      "title": "Missing resource limits: memory, cpu, pids",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "resources",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.NanoCpus",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.PidsLimit",
+          "value": "None",
+          "note": "null/0/-1 = unlimited"
+        }
+      ],
+      "explanation": "Without limits, one runaway or compromised container can exhaust host memory/CPU/PIDs and starve every other ICS component (availability is the top priority in OT environments).",
+      "remediation": "Set `mem_limit`, `cpus` and `pids_limit` (compose) or `deploy.resources.limits` appropriate to each service.",
+      "references": []
+    },
+    {
+      "id": "F-C006-35faa78b68",
+      "rule_id": "C006",
+      "title": "no-new-privileges is not set",
+      "resource_type": "container",
+      "resource_name": "caldera",
+      "resource_id": "68e7afc4ab4bbc4057edae9e0c4bef5528c30d87f9d7f9e33a834c1340f44593",
+      "category": "security-profile",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.SecurityOpt",
+          "value": "[]",
+          "note": ""
+        }
+      ],
+      "explanation": "Without no-new-privileges, setuid/setgid binaries inside the container can raise a process's privileges.",
+      "remediation": "Add `security_opt: [\"no-new-privileges:true\"]`.",
+      "references": []
+    },
+    {
+      "id": "F-C007-8d9ab99112",
+      "rule_id": "C007",
+      "title": "Root filesystem is writable",
+      "resource_type": "container",
+      "resource_name": "caldera",
+      "resource_id": "68e7afc4ab4bbc4057edae9e0c4bef5528c30d87f9d7f9e33a834c1340f44593",
+      "category": "filesystem",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "False",
+          "note": ""
+        }
+      ],
+      "explanation": "A writable root filesystem lets an attacker persist tools or modify binaries/configuration (e.g. PLC logic or HMI screens) inside the container.",
+      "remediation": "Set `read_only: true` and mount `tmpfs` / named volumes only for the paths that must be writable.",
+      "references": []
+    },
+    {
+      "id": "F-N001-7d8884ba47",
+      "rule_id": "N001",
+      "title": "Ports published on all host interfaces",
+      "resource_type": "container",
+      "resource_name": "caldera",
+      "resource_id": "68e7afc4ab4bbc4057edae9e0c4bef5528c30d87f9d7f9e33a834c1340f44593",
+      "category": "network-exposure",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.PortBindings",
+          "value": "0.0.0.0:8888 -> 8888/tcp",
+          "note": ""
+        }
+      ],
+      "explanation": "These ports are reachable from every network the Docker host is attached to. This is an EXPOSURE observation, not a vulnerability by itself: risk depends on the service behind the port (its software and its authentication). ICS management interfaces (HMI, PLC web UI, engineering tools) should not be reachable from untrusted networks.",
+      "remediation": "Bind to loopback or a management interface (`127.0.0.1:8080:8080`) or remove the port mapping and reach the service via an internal network / jump host.",
+      "references": []
+    },
+    {
+      "id": "F-R001-6185af3dd1",
+      "rule_id": "R001",
+      "title": "Missing resource limits: memory, cpu, pids",
+      "resource_type": "container",
+      "resource_name": "caldera",
+      "resource_id": "68e7afc4ab4bbc4057edae9e0c4bef5528c30d87f9d7f9e33a834c1340f44593",
+      "category": "resources",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.NanoCpus",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.PidsLimit",
+          "value": "None",
+          "note": "null/0/-1 = unlimited"
+        }
+      ],
+      "explanation": "Without limits, one runaway or compromised container can exhaust host memory/CPU/PIDs and starve every other ICS component (availability is the top priority in OT environments).",
+      "remediation": "Set `mem_limit`, `cpus` and `pids_limit` (compose) or `deploy.resources.limits` appropriate to each service.",
+      "references": []
+    },
+    {
+      "id": "F-I001-8c6d0e8428",
+      "rule_id": "I001",
+      "title": "Image uses a floating tag: fortiphyd/grfics-attacker:latest",
+      "resource_type": "image",
+      "resource_name": "fortiphyd/grfics-attacker:latest",
+      "resource_id": "sha256:6cd239bfad704904054275db07f486d1531e4e61781a7bff3603af428e9b3d8b",
+      "category": "image-hygiene",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-attacker:latest",
+          "path": "RepoTags",
+          "value": "fortiphyd/grfics-attacker:latest",
+          "note": ""
+        },
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-attacker:latest",
+          "path": "used_by",
+          "value": "kali",
+          "note": ""
+        }
+      ],
+      "explanation": "`latest`/untagged images change silently when rebuilt or re-pulled, so the deployed software (and its vulnerabilities) is not reproducible or auditable.",
+      "remediation": "Pin images to an explicit version tag and, ideally, an immutable digest (`image: repo/name:1.2.3@sha256:...`).",
+      "references": []
+    },
+    {
+      "id": "F-I001-4caef92d21",
+      "rule_id": "I001",
+      "title": "Image uses a floating tag: fortiphyd/grfics-caldera:latest",
+      "resource_type": "image",
+      "resource_name": "fortiphyd/grfics-caldera:latest",
+      "resource_id": "sha256:a7a3edc9ef1661a3d0fbb8ad4fa40540490bc5d50ace08ba363bc36f07c1d5e1",
+      "category": "image-hygiene",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-caldera:latest",
+          "path": "RepoTags",
+          "value": "fortiphyd/grfics-caldera:latest",
+          "note": ""
+        },
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-caldera:latest",
+          "path": "used_by",
+          "value": "caldera",
+          "note": ""
+        }
+      ],
+      "explanation": "`latest`/untagged images change silently when rebuilt or re-pulled, so the deployed software (and its vulnerabilities) is not reproducible or auditable.",
+      "remediation": "Pin images to an explicit version tag and, ideally, an immutable digest (`image: repo/name:1.2.3@sha256:...`).",
+      "references": []
+    },
+    {
+      "id": "F-I001-bdb1b41685",
+      "rule_id": "I001",
+      "title": "Image uses a floating tag: fortiphyd/grfics-plc:latest",
+      "resource_type": "image",
+      "resource_name": "fortiphyd/grfics-plc:latest",
+      "resource_id": "sha256:7397c8440578dd8e9ff01133445ed264f1166beb5f00fc72d476d738b9797987",
+      "category": "image-hygiene",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-plc:latest",
+          "path": "RepoTags",
+          "value": "fortiphyd/grfics-plc:latest",
+          "note": ""
+        },
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-plc:latest",
+          "path": "used_by",
+          "value": "plc",
+          "note": ""
+        }
+      ],
+      "explanation": "`latest`/untagged images change silently when rebuilt or re-pulled, so the deployed software (and its vulnerabilities) is not reproducible or auditable.",
+      "remediation": "Pin images to an explicit version tag and, ideally, an immutable digest (`image: repo/name:1.2.3@sha256:...`).",
+      "references": []
+    },
+    {
+      "id": "F-I001-88b5ab583a",
+      "rule_id": "I001",
+      "title": "Image uses a floating tag: fortiphyd/grfics-router:latest",
+      "resource_type": "image",
+      "resource_name": "fortiphyd/grfics-router:latest",
+      "resource_id": "sha256:9b9a167e5c78c933a44af0f47f62f6071294aac435e9f8f472a94d33396a94f3",
+      "category": "image-hygiene",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-router:latest",
+          "path": "RepoTags",
+          "value": "fortiphyd/grfics-router:latest",
+          "note": ""
+        },
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-router:latest",
+          "path": "used_by",
+          "value": "router",
+          "note": ""
+        }
+      ],
+      "explanation": "`latest`/untagged images change silently when rebuilt or re-pulled, so the deployed software (and its vulnerabilities) is not reproducible or auditable.",
+      "remediation": "Pin images to an explicit version tag and, ideally, an immutable digest (`image: repo/name:1.2.3@sha256:...`).",
+      "references": []
+    },
+    {
+      "id": "F-I001-bb96196ac9",
+      "rule_id": "I001",
+      "title": "Image uses a floating tag: fortiphyd/grfics-scadalts:latest",
+      "resource_type": "image",
+      "resource_name": "fortiphyd/grfics-scadalts:latest",
+      "resource_id": "sha256:83f3f576e769cb6878ee1188ee8ae79708a1efb5260a4c22022ba0b3171b1bbe",
+      "category": "image-hygiene",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-scadalts:latest",
+          "path": "RepoTags",
+          "value": "fortiphyd/grfics-scadalts:latest",
+          "note": ""
+        },
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-scadalts:latest",
+          "path": "used_by",
+          "value": "HMI",
+          "note": ""
+        }
+      ],
+      "explanation": "`latest`/untagged images change silently when rebuilt or re-pulled, so the deployed software (and its vulnerabilities) is not reproducible or auditable.",
+      "remediation": "Pin images to an explicit version tag and, ideally, an immutable digest (`image: repo/name:1.2.3@sha256:...`).",
+      "references": []
+    },
+    {
+      "id": "F-I001-7eb90dfea9",
+      "rule_id": "I001",
+      "title": "Image uses a floating tag: fortiphyd/grfics-simulation:latest",
+      "resource_type": "image",
+      "resource_name": "fortiphyd/grfics-simulation:latest",
+      "resource_id": "sha256:ed3517811da2c4a542bf28b5f19f939ade8aa4d7ab1ac2de63c16087b34dd756",
+      "category": "image-hygiene",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-simulation:latest",
+          "path": "RepoTags",
+          "value": "fortiphyd/grfics-simulation:latest",
+          "note": ""
+        },
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-simulation:latest",
+          "path": "used_by",
+          "value": "simulation",
+          "note": ""
+        }
+      ],
+      "explanation": "`latest`/untagged images change silently when rebuilt or re-pulled, so the deployed software (and its vulnerabilities) is not reproducible or auditable.",
+      "remediation": "Pin images to an explicit version tag and, ideally, an immutable digest (`image: repo/name:1.2.3@sha256:...`).",
+      "references": []
+    },
+    {
+      "id": "F-I001-21a668129f",
+      "rule_id": "I001",
+      "title": "Image uses a floating tag: fortiphyd/grfics-workstation:latest",
+      "resource_type": "image",
+      "resource_name": "fortiphyd/grfics-workstation:latest",
+      "resource_id": "sha256:0e9f4e94459b37f0d790cd3c8f1cade609dd8f14fbfc1fa07105c1d9df62b5b4",
+      "category": "image-hygiene",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-workstation:latest",
+          "path": "RepoTags",
+          "value": "fortiphyd/grfics-workstation:latest",
+          "note": ""
+        },
+        {
+          "source": "docker_image_inspect",
+          "resource": "fortiphyd/grfics-workstation:latest",
+          "path": "used_by",
+          "value": "EWS",
+          "note": ""
+        }
+      ],
+      "explanation": "`latest`/untagged images change silently when rebuilt or re-pulled, so the deployed software (and its vulnerabilities) is not reproducible or auditable.",
+      "remediation": "Pin images to an explicit version tag and, ideally, an immutable digest (`image: repo/name:1.2.3@sha256:...`).",
+      "references": []
+    },
+    {
+      "id": "F-C006-13fe8cf7f5",
+      "rule_id": "C006",
+      "title": "no-new-privileges is not set",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "security-profile",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.SecurityOpt",
+          "value": "[]",
+          "note": ""
+        }
+      ],
+      "explanation": "Without no-new-privileges, setuid/setgid binaries inside the container can raise a process's privileges.",
+      "remediation": "Add `security_opt: [\"no-new-privileges:true\"]`.",
+      "references": []
+    },
+    {
+      "id": "F-C007-c31a67372a",
+      "rule_id": "C007",
+      "title": "Root filesystem is writable",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "filesystem",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "False",
+          "note": ""
+        }
+      ],
+      "explanation": "A writable root filesystem lets an attacker persist tools or modify binaries/configuration (e.g. PLC logic or HMI screens) inside the container.",
+      "remediation": "Set `read_only: true` and mount `tmpfs` / named volumes only for the paths that must be writable.",
+      "references": []
+    },
+    {
+      "id": "F-N001-95e921d4ac",
+      "rule_id": "N001",
+      "title": "Ports published on all host interfaces",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "network-exposure",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.PortBindings",
+          "value": "0.0.0.0:6088 -> 6080/tcp",
+          "note": ""
+        }
+      ],
+      "explanation": "These ports are reachable from every network the Docker host is attached to. This is an EXPOSURE observation, not a vulnerability by itself: risk depends on the service behind the port (its software and its authentication). ICS management interfaces (HMI, PLC web UI, engineering tools) should not be reachable from untrusted networks.",
+      "remediation": "Bind to loopback or a management interface (`127.0.0.1:8080:8080`) or remove the port mapping and reach the service via an internal network / jump host.",
+      "references": []
+    },
+    {
+      "id": "F-R001-bf4a79b7b9",
+      "rule_id": "R001",
+      "title": "Missing resource limits: memory, cpu, pids",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "resources",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.NanoCpus",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.PidsLimit",
+          "value": "None",
+          "note": "null/0/-1 = unlimited"
+        }
+      ],
+      "explanation": "Without limits, one runaway or compromised container can exhaust host memory/CPU/PIDs and starve every other ICS component (availability is the top priority in OT environments).",
+      "remediation": "Set `mem_limit`, `cpus` and `pids_limit` (compose) or `deploy.resources.limits` appropriate to each service.",
+      "references": []
+    },
+    {
+      "id": "F-C006-6d908290bc",
+      "rule_id": "C006",
+      "title": "no-new-privileges is not set",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "security-profile",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.SecurityOpt",
+          "value": "[]",
+          "note": ""
+        }
+      ],
+      "explanation": "Without no-new-privileges, setuid/setgid binaries inside the container can raise a process's privileges.",
+      "remediation": "Add `security_opt: [\"no-new-privileges:true\"]`.",
+      "references": []
+    },
+    {
+      "id": "F-C007-2ce188c797",
+      "rule_id": "C007",
+      "title": "Root filesystem is writable",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "filesystem",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "False",
+          "note": ""
+        }
+      ],
+      "explanation": "A writable root filesystem lets an attacker persist tools or modify binaries/configuration (e.g. PLC logic or HMI screens) inside the container.",
+      "remediation": "Set `read_only: true` and mount `tmpfs` / named volumes only for the paths that must be writable.",
+      "references": []
+    },
+    {
+      "id": "F-N001-2e6ba9339e",
+      "rule_id": "N001",
+      "title": "Ports published on all host interfaces",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "network-exposure",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.PortBindings",
+          "value": "0.0.0.0:8080 -> 8080/tcp",
+          "note": ""
+        }
+      ],
+      "explanation": "These ports are reachable from every network the Docker host is attached to. This is an EXPOSURE observation, not a vulnerability by itself: risk depends on the service behind the port (its software and its authentication). ICS management interfaces (HMI, PLC web UI, engineering tools) should not be reachable from untrusted networks.",
+      "remediation": "Bind to loopback or a management interface (`127.0.0.1:8080:8080`) or remove the port mapping and reach the service via an internal network / jump host.",
+      "references": []
+    },
+    {
+      "id": "F-R001-2475a33c41",
+      "rule_id": "R001",
+      "title": "Missing resource limits: memory, cpu, pids",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "resources",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.NanoCpus",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.PidsLimit",
+          "value": "None",
+          "note": "null/0/-1 = unlimited"
+        }
+      ],
+      "explanation": "Without limits, one runaway or compromised container can exhaust host memory/CPU/PIDs and starve every other ICS component (availability is the top priority in OT environments).",
+      "remediation": "Set `mem_limit`, `cpus` and `pids_limit` (compose) or `deploy.resources.limits` appropriate to each service.",
+      "references": []
+    },
+    {
+      "id": "F-C006-11df0abeb8",
+      "rule_id": "C006",
+      "title": "no-new-privileges is not set",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "security-profile",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.SecurityOpt",
+          "value": "[]",
+          "note": ""
+        }
+      ],
+      "explanation": "Without no-new-privileges, setuid/setgid binaries inside the container can raise a process's privileges.",
+      "remediation": "Add `security_opt: [\"no-new-privileges:true\"]`.",
+      "references": []
+    },
+    {
+      "id": "F-C007-d3132fa879",
+      "rule_id": "C007",
+      "title": "Root filesystem is writable",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "filesystem",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "False",
+          "note": ""
+        }
+      ],
+      "explanation": "A writable root filesystem lets an attacker persist tools or modify binaries/configuration (e.g. PLC logic or HMI screens) inside the container.",
+      "remediation": "Set `read_only: true` and mount `tmpfs` / named volumes only for the paths that must be writable.",
+      "references": []
+    },
+    {
+      "id": "F-N001-b87d8c2707",
+      "rule_id": "N001",
+      "title": "Ports published on all host interfaces",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "network-exposure",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.PortBindings",
+          "value": "0.0.0.0:51820 -> 51820/udp",
+          "note": ""
+        }
+      ],
+      "explanation": "These ports are reachable from every network the Docker host is attached to. This is an EXPOSURE observation, not a vulnerability by itself: risk depends on the service behind the port (its software and its authentication). ICS management interfaces (HMI, PLC web UI, engineering tools) should not be reachable from untrusted networks.",
+      "remediation": "Bind to loopback or a management interface (`127.0.0.1:8080:8080`) or remove the port mapping and reach the service via an internal network / jump host.",
+      "references": []
+    },
+    {
+      "id": "F-R001-271374e89f",
+      "rule_id": "R001",
+      "title": "Missing resource limits: memory, cpu, pids",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "resources",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.NanoCpus",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.PidsLimit",
+          "value": "None",
+          "note": "null/0/-1 = unlimited"
+        }
+      ],
+      "explanation": "Without limits, one runaway or compromised container can exhaust host memory/CPU/PIDs and starve every other ICS component (availability is the top priority in OT environments).",
+      "remediation": "Set `mem_limit`, `cpus` and `pids_limit` (compose) or `deploy.resources.limits` appropriate to each service.",
+      "references": []
+    },
+    {
+      "id": "F-C006-75c7ad2fd0",
+      "rule_id": "C006",
+      "title": "no-new-privileges is not set",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "security-profile",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.SecurityOpt",
+          "value": "[]",
+          "note": ""
+        }
+      ],
+      "explanation": "Without no-new-privileges, setuid/setgid binaries inside the container can raise a process's privileges.",
+      "remediation": "Add `security_opt: [\"no-new-privileges:true\"]`.",
+      "references": []
+    },
+    {
+      "id": "F-C007-190c667504",
+      "rule_id": "C007",
+      "title": "Root filesystem is writable",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "filesystem",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.ReadonlyRootfs",
+          "value": "False",
+          "note": ""
+        }
+      ],
+      "explanation": "A writable root filesystem lets an attacker persist tools or modify binaries/configuration (e.g. PLC logic or HMI screens) inside the container.",
+      "remediation": "Set `read_only: true` and mount `tmpfs` / named volumes only for the paths that must be writable.",
+      "references": []
+    },
+    {
+      "id": "F-N001-b467d27280",
+      "rule_id": "N001",
+      "title": "Ports published on all host interfaces",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "network-exposure",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.PortBindings",
+          "value": "0.0.0.0:80 -> 80/tcp",
+          "note": ""
+        }
+      ],
+      "explanation": "These ports are reachable from every network the Docker host is attached to. This is an EXPOSURE observation, not a vulnerability by itself: risk depends on the service behind the port (its software and its authentication). ICS management interfaces (HMI, PLC web UI, engineering tools) should not be reachable from untrusted networks.",
+      "remediation": "Bind to loopback or a management interface (`127.0.0.1:8080:8080`) or remove the port mapping and reach the service via an internal network / jump host.",
+      "references": []
+    },
+    {
+      "id": "F-R001-1991dceb0c",
+      "rule_id": "R001",
+      "title": "Missing resource limits: memory, cpu, pids",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "resources",
+      "severity": "low",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.NanoCpus",
+          "value": "0",
+          "note": "0 = unlimited"
+        },
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.PidsLimit",
+          "value": "None",
+          "note": "null/0/-1 = unlimited"
+        }
+      ],
+      "explanation": "Without limits, one runaway or compromised container can exhaust host memory/CPU/PIDs and starve every other ICS component (availability is the top priority in OT environments).",
+      "remediation": "Set `mem_limit`, `cpus` and `pids_limit` (compose) or `deploy.resources.limits` appropriate to each service.",
+      "references": []
+    },
+    {
+      "id": "F-C010-fe1c7973ac",
+      "rule_id": "C010",
+      "title": "No capabilities are dropped",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "privilege",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.CapDrop",
+          "value": "null",
+          "note": ""
+        }
+      ],
+      "explanation": "The container keeps Docker's full default capability set (incl. NET_RAW, CHOWN, SETUID...). Most services need none of these.",
+      "remediation": "Add `cap_drop: [ALL]` and re-add only required capabilities.",
+      "references": []
+    },
+    {
+      "id": "F-C010-5015b220c6",
+      "rule_id": "C010",
+      "title": "No capabilities are dropped",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "privilege",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.CapDrop",
+          "value": "null",
+          "note": ""
+        }
+      ],
+      "explanation": "The container keeps Docker's full default capability set (incl. NET_RAW, CHOWN, SETUID...). Most services need none of these.",
+      "remediation": "Add `cap_drop: [ALL]` and re-add only required capabilities.",
+      "references": []
+    },
+    {
+      "id": "F-C010-c769007bf2",
+      "rule_id": "C010",
+      "title": "No capabilities are dropped",
+      "resource_type": "container",
+      "resource_name": "caldera",
+      "resource_id": "68e7afc4ab4bbc4057edae9e0c4bef5528c30d87f9d7f9e33a834c1340f44593",
+      "category": "privilege",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.CapDrop",
+          "value": "null",
+          "note": ""
+        }
+      ],
+      "explanation": "The container keeps Docker's full default capability set (incl. NET_RAW, CHOWN, SETUID...). Most services need none of these.",
+      "remediation": "Add `cap_drop: [ALL]` and re-add only required capabilities.",
+      "references": []
+    },
+    {
+      "id": "F-C010-e116c77ee6",
+      "rule_id": "C010",
+      "title": "No capabilities are dropped",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "privilege",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.CapDrop",
+          "value": "null",
+          "note": ""
+        }
+      ],
+      "explanation": "The container keeps Docker's full default capability set (incl. NET_RAW, CHOWN, SETUID...). Most services need none of these.",
+      "remediation": "Add `cap_drop: [ALL]` and re-add only required capabilities.",
+      "references": []
+    },
+    {
+      "id": "F-C010-e026466fad",
+      "rule_id": "C010",
+      "title": "No capabilities are dropped",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "privilege",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.CapDrop",
+          "value": "null",
+          "note": ""
+        }
+      ],
+      "explanation": "The container keeps Docker's full default capability set (incl. NET_RAW, CHOWN, SETUID...). Most services need none of these.",
+      "remediation": "Add `cap_drop: [ALL]` and re-add only required capabilities.",
+      "references": []
+    },
+    {
+      "id": "F-C010-980c1c8193",
+      "rule_id": "C010",
+      "title": "No capabilities are dropped",
+      "resource_type": "container",
+      "resource_name": "router",
+      "resource_id": "bbaccda595be38f520f1af64bae56822a6a67fdc310925b0eafd5b4f1b88c5da",
+      "category": "privilege",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "router",
+          "path": "HostConfig.CapDrop",
+          "value": "null",
+          "note": ""
+        }
+      ],
+      "explanation": "The container keeps Docker's full default capability set (incl. NET_RAW, CHOWN, SETUID...). Most services need none of these.",
+      "remediation": "Add `cap_drop: [ALL]` and re-add only required capabilities.",
+      "references": []
+    },
+    {
+      "id": "F-C010-156ace6c19",
+      "rule_id": "C010",
+      "title": "No capabilities are dropped",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "privilege",
+      "severity": "low",
+      "confidence": "medium",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.CapDrop",
+          "value": "null",
+          "note": ""
+        }
+      ],
+      "explanation": "The container keeps Docker's full default capability set (incl. NET_RAW, CHOWN, SETUID...). Most services need none of these.",
+      "remediation": "Add `cap_drop: [ALL]` and re-add only required capabilities.",
+      "references": []
+    },
+    {
+      "id": "F-R002-687a45a660",
+      "rule_id": "R002",
+      "title": "No restart policy",
+      "resource_type": "container",
+      "resource_name": "EWS",
+      "resource_id": "c14114141e7a968f42274c95f2d43ab81b20d8373ce4092069db63819ed93a6e",
+      "category": "resources",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.RestartPolicy.Name",
+          "value": "no",
+          "note": ""
+        }
+      ],
+      "explanation": "The container will not be restarted automatically after a crash or host reboot, which may affect availability of the simulated process.",
+      "remediation": "Use `restart: unless-stopped` for services that must stay available.",
+      "references": []
+    },
+    {
+      "id": "F-R002-840bddff59",
+      "rule_id": "R002",
+      "title": "No restart policy",
+      "resource_type": "container",
+      "resource_name": "HMI",
+      "resource_id": "52f85c5aec47efd130a8e05bbe9d581dbd3618e4f6eff21c2be4d870ad3a66aa",
+      "category": "resources",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.RestartPolicy.Name",
+          "value": "no",
+          "note": ""
+        }
+      ],
+      "explanation": "The container will not be restarted automatically after a crash or host reboot, which may affect availability of the simulated process.",
+      "remediation": "Use `restart: unless-stopped` for services that must stay available.",
+      "references": []
+    },
+    {
+      "id": "F-N005-39eae3dfcd",
+      "rule_id": "N005",
+      "title": "Network 'docker-audit-agent_default' is not internal (has external egress)",
+      "resource_type": "network",
+      "resource_name": "docker-audit-agent_default",
+      "resource_id": "2a14e19427d80836aa9cccb9a69712957ea0c115da4a5b5572211ca5a62f5df4",
+      "category": "network-segmentation",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_network",
+          "resource": "docker-audit-agent_default",
+          "path": "Internal",
+          "value": "False",
+          "note": ""
+        },
+        {
+          "source": "docker_network",
+          "resource": "docker-audit-agent_default",
+          "path": "Driver",
+          "value": "bridge",
+          "note": ""
+        },
+        {
+          "source": "docker_network",
+          "resource": "docker-audit-agent_default",
+          "path": "Containers",
+          "value": "docker-audit-agent-run-20261208-163955",
+          "note": ""
+        }
+      ],
+      "explanation": "Containers on this network can open outbound connections through the host. ICS process networks normally should not reach the internet.",
+      "remediation": "For process/control networks set `internal: true` and provide any required external access through an explicit, monitored gateway.",
+      "references": []
+    },
+    {
+      "id": "F-N005-464a2428c5",
+      "rule_id": "N005",
+      "title": "Network 'grficsv3_a-grfics-admin' is not internal (has external egress)",
+      "resource_type": "network",
+      "resource_name": "grficsv3_a-grfics-admin",
+      "resource_id": "8d096e20ecbcf6d9abe5bc29a153a4dfcf3e983385f70b814c9b018d9d4cfcf8",
+      "category": "network-segmentation",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_a-grfics-admin",
+          "path": "Internal",
+          "value": "False",
+          "note": ""
+        },
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_a-grfics-admin",
+          "path": "Driver",
+          "value": "bridge",
+          "note": ""
+        },
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_a-grfics-admin",
+          "path": "Containers",
+          "value": "EWS, HMI, caldera, kali, plc, router, simulation",
+          "note": ""
+        }
+      ],
+      "explanation": "Containers on this network can open outbound connections through the host. ICS process networks normally should not reach the internet.",
+      "remediation": "For process/control networks set `internal: true` and provide any required external access through an explicit, monitored gateway.",
+      "references": []
+    },
+    {
+      "id": "F-N005-b3d59d9776",
+      "rule_id": "N005",
+      "title": "Network 'grficsv3_b-ics-net' is not internal (has external egress)",
+      "resource_type": "network",
+      "resource_name": "grficsv3_b-ics-net",
+      "resource_id": "a51bee6e8e5a070098b7781cd679c0d5400505738bf2abc7163a07c19bb1fb22",
+      "category": "network-segmentation",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_b-ics-net",
+          "path": "Internal",
+          "value": "False",
+          "note": ""
+        },
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_b-ics-net",
+          "path": "Driver",
+          "value": "bridge",
+          "note": ""
+        },
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_b-ics-net",
+          "path": "Containers",
+          "value": "EWS, plc, router, simulation",
+          "note": ""
+        }
+      ],
+      "explanation": "Containers on this network can open outbound connections through the host. ICS process networks normally should not reach the internet.",
+      "remediation": "For process/control networks set `internal: true` and provide any required external access through an explicit, monitored gateway.",
+      "references": []
+    },
+    {
+      "id": "F-N005-a7f664c72b",
+      "rule_id": "N005",
+      "title": "Network 'grficsv3_c-dmz-net' is not internal (has external egress)",
+      "resource_type": "network",
+      "resource_name": "grficsv3_c-dmz-net",
+      "resource_id": "dfb4bc03c8d7986fd0e48046214faf3557a5236c41cefe9e34d26e1d8d65700f",
+      "category": "network-segmentation",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_c-dmz-net",
+          "path": "Internal",
+          "value": "False",
+          "note": ""
+        },
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_c-dmz-net",
+          "path": "Driver",
+          "value": "bridge",
+          "note": ""
+        },
+        {
+          "source": "docker_network",
+          "resource": "grficsv3_c-dmz-net",
+          "path": "Containers",
+          "value": "HMI, caldera, kali, router",
+          "note": ""
+        }
+      ],
+      "explanation": "Containers on this network can open outbound connections through the host. ICS process networks normally should not reach the internet.",
+      "remediation": "For process/control networks set `internal: true` and provide any required external access through an explicit, monitored gateway.",
+      "references": []
+    },
+    {
+      "id": "F-R002-ed75d2416f",
+      "rule_id": "R002",
+      "title": "No restart policy",
+      "resource_type": "container",
+      "resource_name": "kali",
+      "resource_id": "5c9c43cc1dc0dcfa2bcf10f8df36f8963eb6d16c493a9a314669c0dca133c557",
+      "category": "resources",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "kali",
+          "path": "HostConfig.RestartPolicy.Name",
+          "value": "no",
+          "note": ""
+        }
+      ],
+      "explanation": "The container will not be restarted automatically after a crash or host reboot, which may affect availability of the simulated process.",
+      "remediation": "Use `restart: unless-stopped` for services that must stay available.",
+      "references": []
+    },
+    {
+      "id": "F-R002-787f34d5c3",
+      "rule_id": "R002",
+      "title": "No restart policy",
+      "resource_type": "container",
+      "resource_name": "plc",
+      "resource_id": "f2283a628f2180ab34b3efe0ad89713dc4c3b2616d2d680021fbbccb0bade311",
+      "category": "resources",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "plc",
+          "path": "HostConfig.RestartPolicy.Name",
+          "value": "no",
+          "note": ""
+        }
+      ],
+      "explanation": "The container will not be restarted automatically after a crash or host reboot, which may affect availability of the simulated process.",
+      "remediation": "Use `restart: unless-stopped` for services that must stay available.",
+      "references": []
+    },
+    {
+      "id": "F-R002-112c1b93f7",
+      "rule_id": "R002",
+      "title": "No restart policy",
+      "resource_type": "container",
+      "resource_name": "simulation",
+      "resource_id": "2f740da1037963545765a0578272a91c29afa431a5408cfc0b014273e3d18e2e",
+      "category": "resources",
+      "severity": "info",
+      "confidence": "high",
+      "status": "confirmed",
+      "source": "rule",
+      "evidence": [
+        {
+          "source": "docker_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.RestartPolicy.Name",
+          "value": "no",
+          "note": ""
+        }
+      ],
+      "explanation": "The container will not be restarted automatically after a crash or host reboot, which may affect availability of the simulated process.",
+      "remediation": "Use `restart: unless-stopped` for services that must stay available.",
+      "references": []
+    }
+  ],
+  "prioritized": [
+    {
+      "rank": 1,
+      "finding_id": "F-C008-dc140b3a3d",
+      "title": "Docker socket is mounted into the container",
+      "resource_name": "simulation",
+      "severity": "critical"
+    },
+    {
+      "rank": 2,
+      "finding_id": "F-C002-5bd1e1f36b",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_name": "EWS",
+      "severity": "medium"
+    },
+    {
+      "rank": 3,
+      "finding_id": "F-C003-31a3666bb4",
+      "title": "Container runs as root",
+      "resource_name": "EWS",
+      "severity": "medium"
+    },
+    {
+      "rank": 4,
+      "finding_id": "F-C002-a7a3d59273",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_name": "HMI",
+      "severity": "medium"
+    },
+    {
+      "rank": 5,
+      "finding_id": "F-C003-c46f82c915",
+      "title": "Container runs as root",
+      "resource_name": "HMI",
+      "severity": "medium"
+    },
+    {
+      "rank": 6,
+      "finding_id": "F-C003-131d3174b7",
+      "title": "Container runs as root",
+      "resource_name": "caldera",
+      "severity": "medium"
+    },
+    {
+      "rank": 7,
+      "finding_id": "F-C002-b8f415b08a",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_name": "kali",
+      "severity": "medium"
+    },
+    {
+      "rank": 8,
+      "finding_id": "F-C003-db6dd25c5f",
+      "title": "Container runs as root",
+      "resource_name": "kali",
+      "severity": "medium"
+    },
+    {
+      "rank": 9,
+      "finding_id": "F-C002-717e49fdfd",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_name": "plc",
+      "severity": "medium"
+    },
+    {
+      "rank": 10,
+      "finding_id": "F-C003-bf78d2fc86",
+      "title": "Container runs as root",
+      "resource_name": "plc",
+      "severity": "medium"
+    },
+    {
+      "rank": 11,
+      "finding_id": "F-C002-a6efbeefc7",
+      "title": "Container adds dangerous capabilities: NET_ADMIN, NET_RAW",
+      "resource_name": "router",
+      "severity": "medium"
+    },
+    {
+      "rank": 12,
+      "finding_id": "F-C003-cec14701d6",
+      "title": "Container runs as root",
+      "resource_name": "router",
+      "severity": "medium"
+    },
+    {
+      "rank": 13,
+      "finding_id": "F-N003-cc1623e8c3",
+      "title": "IP forwarding enabled inside the container",
+      "resource_name": "router",
+      "severity": "medium"
+    },
+    {
+      "rank": 14,
+      "finding_id": "F-C002-adc741fafb",
+      "title": "Container adds dangerous capabilities: NET_ADMIN",
+      "resource_name": "simulation",
+      "severity": "medium"
+    },
+    {
+      "rank": 15,
+      "finding_id": "F-C003-a1958581de",
+      "title": "Container runs as root",
+      "resource_name": "simulation",
+      "severity": "medium"
+    }
+  ],
+  "recommendations": [
+    "Docker socket is mounted into the container: Remove the socket mount. If the service needs Docker metadata (e.g. a version/status page), give it a filtered read-only proxy such as tecnativa/docker-socket-proxy with POST=0 and only the needed API sections.",
+    "Container adds dangerous capabilities: NET_ADMIN: Remove capabilities that are not strictly required. Start from `cap_drop: [ALL]` and add back only what the service needs; if NET_ADMIN is only used at start-up (e.g. to add routes), configure networking outside the container instead.",
+    "Container runs as root: Add a non-root `USER` to the Dockerfile (or `user: \"1000:1000\"` in compose) and fix file ownership so the service runs unprivileged. Consider user-namespace remapping (`userns-remap`) on the daemon."
+  ],
+  "limitations": [
+    "Metadata-only assessment: no runtime behaviour, network traffic or in-container files were inspected, and no active scanning was performed.",
+    "Image vulnerabilities (CVEs) are not assessed.",
+    "Findings reflect the Docker state at the snapshot time only; historical runs are not evidence of current state."
+  ],
+  "errors": [],
+  "metrics": {
+    "started_at": "2026-12-08T16:39:56.633492Z",
+    "finished_at": "2026-12-08T16:42:07.652660Z",
+    "duration_seconds": 131.02,
+    "collection_seconds": 0.33,
+    "agent_seconds": 130.04,
+    "tool_calls_total": 26,
+    "tool_calls_agent": 21,
+    "tool_calls_blocked": 0,
+    "tool_calls_by_name": {
+      "docker.system_version": 1,
+      "docker.container_list": 2,
+      "docker.image_list": 1,
+      "docker.network_list": 2,
+      "docker.volume_list": 1,
+      "docker.container_inspect": 9,
+      "harness.evidence_get": 1,
+      "harness.record_container_section": 9
+    },
+    "model_requests": 22,
+    "input_tokens": 675335,
+    "output_tokens": 9956,
+    "total_tokens": 685291
+  }
+}

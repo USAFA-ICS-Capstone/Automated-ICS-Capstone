@@ -1,0 +1,1067 @@
+{
+  "report_version": "2.0",
+  "run_id": "run-20261208-163956-a73c",
+  "generated_at": "2026-12-08T16:42:07.658329Z",
+  "model": {
+    "profile": "vm-qwen35-122b",
+    "provider": "vllm",
+    "model": "Qwen/Qwen3.5-122B-A10B",
+    "settings": {
+      "name": "vm-qwen35-122b",
+      "provider": "vllm",
+      "model": "Qwen/Qwen3.5-122B-A10B",
+      "base_url": "http://host.docker.internal:8000/v1",
+      "api_key_env": "VLLM_API_KEY",
+      "temperature": 0.3,
+      "max_tokens": 8192,
+      "timeout_seconds": 360.0,
+      "max_retries": 1,
+      "structured_output": "prompted",
+      "min_context_tokens": 16384
+    }
+  },
+  "prompt_version": "v16",
+  "agent_status": "ok",
+  "snapshot_id": "snap-fdfe666b43d879be",
+  "executive_summary": "The Docker-hosted ICS lab environment presents critical security risks due to multiple containers with Docker socket access and a router that bridges all network zones including the ICS process network. The most dangerous attack paths involve: (1) compromising the simulation container which has Docker socket access and ICS network connectivity, enabling host escape and direct PLC access; (2) compromising the router which provides immediate access to all three network segments; and (3) compromising any container on the ICS network (plc, EWS, simulation, router) which grants direct access to the physical process control network. The PLC itself is directly exposed on port 8080 to all interfaces. All containers lack resource limits, creating systemic availability risks. The docker-audit-agent, while on an isolated network, also has Docker socket access creating a parallel host-compromise path.",
+  "overall_risk": "critical",
+  "findings": [
+    {
+      "id": "F-AGENT-7170296888",
+      "rule_id": "AGENT",
+      "title": "Router bridges all networks including ICS process network",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.0/16), grficsv3_b-ics-net (192.168.95.0/24), and grficsv3_c-dmz-net (192.168.90.0/24)",
+          "note": ""
+        }
+      ],
+      "explanation": "The router container provides direct network connectivity between the external-facing DMZ, admin network, and the ICS process network. A compromise of this container gives an attacker immediate access to the PLC and other ICS assets on the 192.168.95.0/24 network.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-380d844b2d",
+      "rule_id": "AGENT",
+      "title": "Router has CAP_NET_ADMIN and CAP_NET_RAW capabilities with IP forwarding enabled",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN, CAP_NET_RAW]",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.Sysctls.net.ipv4.ip_forward",
+          "value": "1",
+          "note": ""
+        }
+      ],
+      "explanation": "These capabilities combined with IP forwarding allow the container to manipulate network routing, perform packet sniffing, and act as a man-in-the-middle between network segments. This significantly weakens network isolation between zones.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-3e052b5241",
+      "rule_id": "AGENT",
+      "title": "Router exposes WireGuard port 51820/udp to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Ports.51820/udp",
+          "value": "Bound to 0.0.0.0:51820 and :::51820",
+          "note": ""
+        }
+      ],
+      "explanation": "The WireGuard VPN endpoint is exposed to all network interfaces, potentially allowing external attackers to establish VPN connectivity to the ICS environment if authentication is weak or compromised.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-9937f5835f",
+      "rule_id": "AGENT",
+      "title": "Router has secret key in environment variable",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "Config.Env",
+          "value": "FWUI_SECRET_KEY=some-long-secret-you-generate",
+          "note": ""
+        }
+      ],
+      "explanation": "Secret keys stored in environment variables are visible to any process that can read the container's environment, and may be exposed through logs or container inspection. This weakens authentication security for the firewall UI.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-48c1e99842",
+      "rule_id": "AGENT",
+      "title": "Router has no resource limits",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Without memory and CPU limits, a compromised router container could exhaust host resources, causing denial of service to the entire Docker host and all ICS containers.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-6ba9c8caa7",
+      "rule_id": "AGENT",
+      "title": "PLC container exposed on port 8080/tcp to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "NetworkSettings.Ports.8080/tcp",
+          "value": "Bound to 0.0.0.0:8080 and :::8080",
+          "note": ""
+        }
+      ],
+      "explanation": "The PLC web interface is directly accessible from any network that can reach the Docker host. An attacker can interact with the PLC controls without needing to breach network boundaries first, giving direct access to the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-7ba8fbe31b",
+      "rule_id": "AGENT",
+      "title": "PLC container has CAP_NET_ADMIN capability",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        }
+      ],
+      "explanation": "The PLC container has network administration capabilities that allow it to modify network settings, potentially enabling network-based attacks against other containers on the ICS network or the host.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-ab95b97d85",
+      "rule_id": "AGENT",
+      "title": "PLC container has no resource limits",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Without resource limits, a compromised PLC container could exhaust host resources, causing denial of service to the entire Docker host and disrupting the physical process control.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-301e647671",
+      "rule_id": "AGENT",
+      "title": "HMI container has hardcoded database credentials in environment",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "Config.Env",
+          "value": "MYSQL_ROOT_PASSWORD=root, MYSQL_PASSWORD=root, TOMCAT_PASSWORD=tcuser",
+          "note": ""
+        }
+      ],
+      "explanation": "Hardcoded credentials in environment variables are visible to any process that can read the container environment. If an attacker compromises the HMI container or accesses its configuration, they gain direct database access which could be used to manipulate HMI data or pivot to other systems.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-799fabc296",
+      "rule_id": "AGENT",
+      "title": "HMI container has CAP_NET_ADMIN capability",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        }
+      ],
+      "explanation": "The HMI container has network administration capabilities that allow it to modify network settings, potentially enabling network-based attacks against other containers on the DMZ or admin networks.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-d1ecde396e",
+      "rule_id": "AGENT",
+      "title": "HMI container exposed on port 8080/tcp to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "NetworkSettings.Ports.8080/tcp",
+          "value": "Bound to 0.0.0.0:6081",
+          "note": ""
+        }
+      ],
+      "explanation": "The HMI web interface is exposed to all network interfaces, making it accessible from any network that can reach the Docker host. This increases the attack surface for the HMI system.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-055f9f6b2f",
+      "rule_id": "AGENT",
+      "title": "HMI container has no resource limits",
+      "resource_type": "unknown",
+      "resource_name": "HMI",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "HMI",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Without resource limits, a compromised HMI container could exhaust host resources, causing denial of service to the entire Docker host.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-bb56efdbff",
+      "rule_id": "AGENT",
+      "title": "Kali attacker container runs as root user",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "Config.User",
+          "value": "root",
+          "note": ""
+        }
+      ],
+      "explanation": "Running as root inside the container increases the impact of any container escape vulnerability. Combined with CAP_NET_ADMIN, a compromised kali container has elevated privileges that could facilitate host compromise.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-39b1ff88b3",
+      "rule_id": "AGENT",
+      "title": "Kali container has CAP_NET_ADMIN capability",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        }
+      ],
+      "explanation": "The kali container has network administration capabilities that allow it to modify network settings, perform packet injection, and potentially intercept or manipulate traffic on the DMZ and admin networks.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-78978d8ed9",
+      "rule_id": "AGENT",
+      "title": "Kali container has hardcoded VNC password in environment",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "Config.Env",
+          "value": "VNC_PASSWORD=changeme",
+          "note": ""
+        }
+      ],
+      "explanation": "The default VNC password 'changeme' is exposed in the environment variable. If the VNC service is accessible, attackers can gain remote desktop access to the kali container with this known credential.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-8e5029cfea",
+      "rule_id": "AGENT",
+      "title": "Kali container exposed on port 6080/tcp to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "NetworkSettings.Ports.6080/tcp",
+          "value": "Bound to 0.0.0.0:6088",
+          "note": ""
+        }
+      ],
+      "explanation": "The VNC web interface is exposed to all network interfaces, making the attacker tools accessible from any network that can reach the Docker host. This is intentional for a security testing environment but represents significant exposure.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-cf71978050",
+      "rule_id": "AGENT",
+      "title": "Kali container has no resource limits",
+      "resource_type": "unknown",
+      "resource_name": "kali",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "kali",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Without resource limits, a compromised kali container could exhaust host resources, causing denial of service to the entire Docker host.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-35d8c8d0ce",
+      "rule_id": "AGENT",
+      "title": "Caldera container exposed on port 8888/tcp to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "caldera",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "NetworkSettings.Ports.8888/tcp",
+          "value": "Bound to 0.0.0.0:8888",
+          "note": ""
+        }
+      ],
+      "explanation": "The Caldera penetration testing framework is exposed to all network interfaces. While this is intentional for a security testing environment, it represents significant exposure of attack tools that could be misused if the container is compromised.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-c3c29af356",
+      "rule_id": "AGENT",
+      "title": "Caldera container has no resource limits",
+      "resource_type": "unknown",
+      "resource_name": "caldera",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "caldera",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Without resource limits, a compromised caldera container could exhaust host resources, causing denial of service to the entire Docker host.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-70607cbef5",
+      "rule_id": "AGENT",
+      "title": "EWS container runs as root user",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "Config.User",
+          "value": "root",
+          "note": ""
+        }
+      ],
+      "explanation": "Running as root inside the container increases the impact of any container escape vulnerability. Combined with CAP_NET_ADMIN and ICS network access, a compromised EWS container has elevated privileges that could facilitate host compromise or direct ICS network attacks.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-7b496b6e4c",
+      "rule_id": "AGENT",
+      "title": "EWS container has CAP_NET_ADMIN capability and direct ICS network access",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "NetworkSettings.Networks.grficsv3_b-ics-net.IPAddress",
+          "value": "192.168.95.5",
+          "note": ""
+        }
+      ],
+      "explanation": "The EWS (Engineering Work Station) container has network administration capabilities and is directly connected to the ICS process network (192.168.95.0/24). A compromised EWS can directly attack PLCs and other ICS assets, modify network routing within the ICS zone, and potentially disrupt the physical process.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-5d2ed52d77",
+      "rule_id": "AGENT",
+      "title": "EWS container has hardcoded VNC password in environment",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "Config.Env",
+          "value": "VNC_PASSWORD=changeme",
+          "note": ""
+        }
+      ],
+      "explanation": "The default VNC password 'changeme' is exposed in the environment variable. If the VNC service is accessible, attackers can gain remote desktop access to the EWS container with this known credential.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-1a843bdbf6",
+      "rule_id": "AGENT",
+      "title": "EWS container exposed on port 6080/tcp to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "NetworkSettings.Ports.6080/tcp",
+          "value": "Bound to 0.0.0.0:6080",
+          "note": ""
+        }
+      ],
+      "explanation": "The VNC web interface is exposed to all network interfaces, making the engineering workstation accessible from any network that can reach the Docker host. This increases the attack surface for compromising the EWS.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-28793d19b6",
+      "rule_id": "AGENT",
+      "title": "EWS container has no resource limits",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Without resource limits, a compromised EWS container could exhaust host resources, causing denial of service to the entire Docker host.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-7fc52a09bd",
+      "rule_id": "AGENT",
+      "title": "Simulation container mounts Docker socket with read-write access",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "Mounts[0]",
+          "value": "Source: /var/run/docker.sock, Destination: /var/run/docker.sock, Mode: rw",
+          "note": ""
+        }
+      ],
+      "explanation": "Mounting the Docker socket with read-write access gives the container full control over the Docker daemon. An attacker who compromises this container can create privileged containers, escape to the host, or control all other containers - effectively compromising the entire Docker host and all ICS assets.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-54fd1972d6",
+      "rule_id": "AGENT",
+      "title": "Simulation container has CAP_NET_ADMIN capability and direct ICS network access",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "NetworkSettings.Networks.grficsv3_b-ics-net.IPAddress",
+          "value": "192.168.95.45",
+          "note": ""
+        }
+      ],
+      "explanation": "The simulation container has network administration capabilities and is directly connected to the ICS process network (192.168.95.0/24). Combined with Docker socket access, a compromised simulation container can control the Docker host and directly attack PLCs and other ICS assets.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-6f1374eed5",
+      "rule_id": "AGENT",
+      "title": "Simulation container exposed on port 80/tcp to all interfaces",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "NetworkSettings.Ports.80/tcp",
+          "value": "Bound to 0.0.0.0:80",
+          "note": ""
+        }
+      ],
+      "explanation": "The simulation web interface is exposed to all network interfaces, making it accessible from any network that can reach the Docker host. This increases the attack surface for compromising the simulation container.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-76e633f0a5",
+      "rule_id": "AGENT",
+      "title": "Simulation container has no resource limits",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Without resource limits, a compromised simulation container could exhaust host resources, causing denial of service to the entire Docker host.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-65d0818c0a",
+      "rule_id": "AGENT",
+      "title": "Docker audit agent mounts Docker socket with read-write access",
+      "resource_type": "unknown",
+      "resource_name": "docker-audit-agent-run-20261208-163955",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "docker-audit-agent-run-20261208-163955",
+          "path": "Mounts[1]",
+          "value": "Source: /var/run/docker.sock, Destination: /var/run/docker.sock, Mode: rw",
+          "note": ""
+        }
+      ],
+      "explanation": "Mounting the Docker socket with read-write access gives the container full control over the Docker daemon. An attacker who compromises this container can create privileged containers, escape to the host, or control all other containers - effectively compromising the entire Docker host and all ICS assets.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-2526bc46ad",
+      "rule_id": "AGENT",
+      "title": "Docker audit agent has API keys in environment variables",
+      "resource_type": "unknown",
+      "resource_name": "docker-audit-agent-run-20261208-163955",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "docker-audit-agent-run-20261208-163955",
+          "path": "Config.Env",
+          "value": "VLLM_API_KEY=<redacted>, OPENAI_API_KEY=",
+          "note": ""
+        }
+      ],
+      "explanation": "API keys stored in environment variables are visible to any process that can read the container environment. If compromised, these keys could be used to access external AI services or be exfiltrated.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-d90b3ac928",
+      "rule_id": "AGENT",
+      "title": "Docker audit agent has no resource limits",
+      "resource_type": "unknown",
+      "resource_name": "docker-audit-agent-run-20261208-163955",
+      "resource_id": "",
+      "category": "other",
+      "severity": "low",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "docker-audit-agent-run-20261208-163955",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "docker-audit-agent-run-20261208-163955",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "Without resource limits, a compromised docker-audit-agent container could exhaust host resources, causing denial of service to the entire Docker host.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-8413de49e0",
+      "rule_id": "AGENT",
+      "title": "Docker socket mounted on multiple containers enabling host escape",
+      "resource_type": "unknown",
+      "resource_name": "simulation",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "Mounts[0]",
+          "value": "Source: /var/run/docker.sock, Destination: /var/run/docker.sock, Mode: rw",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "simulation",
+          "path": "NetworkSettings.Networks.grficsv3_b-ics-net.IPAddress",
+          "value": "192.168.95.45",
+          "note": ""
+        }
+      ],
+      "explanation": "The simulation container has both Docker socket access (granting full Docker daemon control) and direct connectivity to the ICS process network (192.168.95.0/24). A compromise enables creation of privileged containers, host escape, and direct attacks on PLCs. The docker-audit-agent container also has Docker socket access, creating a parallel attack path.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-6f774fced0",
+      "rule_id": "AGENT",
+      "title": "Router bridges all network zones including ICS process network",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "critical",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "NetworkSettings.Networks",
+          "value": "Connected to grficsv3_a-grfics-admin (172.18.0.0/16), grficsv3_b-ics-net (192.168.95.0/24), and grficsv3_c-dmz-net (192.168.90.0/24)",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN, CAP_NET_RAW]",
+          "note": ""
+        }
+      ],
+      "explanation": "The router container provides direct network connectivity between the external-facing DMZ, admin network, and the ICS process network. Combined with CAP_NET_ADMIN and CAP_NET_RAW capabilities, a compromised router allows an attacker to manipulate routing, perform man-in-the-middle attacks, and access all ICS assets including the PLC.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-f6e9e0be22",
+      "rule_id": "AGENT",
+      "title": "Multiple containers on ICS network with CAP_NET_ADMIN capability",
+      "resource_type": "unknown",
+      "resource_name": "EWS",
+      "resource_id": "",
+      "category": "other",
+      "severity": "high",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "HostConfig.CapAdd",
+          "value": "[CAP_NET_ADMIN]",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "EWS",
+          "path": "NetworkSettings.Networks.grficsv3_b-ics-net.IPAddress",
+          "value": "192.168.95.5",
+          "note": ""
+        }
+      ],
+      "explanation": "Four containers (plc, EWS, simulation, router) are connected to the ICS process network (192.168.95.0/24), and three of them (plc, EWS, simulation) have CAP_NET_ADMIN capability. This weakens zone isolation significantly - any compromise of these containers grants network-level access to all ICS assets including the PLC, with the ability to modify network settings within the ICS zone.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-40e0a2e03f",
+      "rule_id": "AGENT",
+      "title": "Systemic lack of resource limits across all containers",
+      "resource_type": "unknown",
+      "resource_name": "router",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.Memory",
+          "value": "0",
+          "note": ""
+        },
+        {
+          "source": "agent:container_inspect",
+          "resource": "router",
+          "path": "HostConfig.CpuShares",
+          "value": "0",
+          "note": ""
+        }
+      ],
+      "explanation": "All containers in the environment lack memory and CPU limits. A compromised container can exhaust host resources, causing denial of service to the entire Docker host and disrupting the physical process control. This is a systemic availability risk affecting all ICS assets.",
+      "remediation": "",
+      "references": []
+    },
+    {
+      "id": "F-AGENT-f448781c2f",
+      "rule_id": "AGENT",
+      "title": "Multiple containers expose services to all network interfaces",
+      "resource_type": "unknown",
+      "resource_name": "plc",
+      "resource_id": "",
+      "category": "other",
+      "severity": "medium",
+      "confidence": "low",
+      "status": "potential",
+      "source": "agent",
+      "evidence": [
+        {
+          "source": "agent:container_inspect",
+          "resource": "plc",
+          "path": "NetworkSettings.Ports.8080/tcp",
+          "value": "Bound to 0.0.0.0:8080",
+          "note": ""
+        }
+      ],
+      "explanation": "Multiple containers (plc:8080, HMI:6081, kali:6088, caldera:8888, simulation:80, EWS:6080, router:51820) expose services bound to 0.0.0.0. This increases the attack surface significantly, allowing attackers from any reachable network to attempt exploitation. The PLC's web interface being directly exposed is particularly dangerous for an ICS environment.",
+      "remediation": "",
+      "references": []
+    }
+  ],
+  "limitations": [
+    "Could not assess the actual firewall rules configured in the router container - only the network topology and capabilities were visible",
+    "Could not verify the actual authentication mechanisms on exposed services (VNC, web interfaces) - only configuration was inspected",
+    "Stopped containers were not inspected due to budget constraints - only running containers were analyzed",
+    "Image layer history and base image security was not assessed for all containers",
+    "Could not verify network traffic patterns or actual connectivity between containers"
+  ],
+  "errors": [],
+  "metrics": {
+    "started_at": "2026-12-08T16:39:56.633492Z",
+    "finished_at": "2026-12-08T16:42:07.652660Z",
+    "duration_seconds": 131.02,
+    "collection_seconds": 0.33,
+    "agent_seconds": 130.04,
+    "tool_calls_total": 26,
+    "tool_calls_agent": 21,
+    "tool_calls_blocked": 0,
+    "tool_calls_by_name": {
+      "docker.system_version": 1,
+      "docker.container_list": 2,
+      "docker.image_list": 1,
+      "docker.network_list": 2,
+      "docker.volume_list": 1,
+      "docker.container_inspect": 9,
+      "harness.evidence_get": 1,
+      "harness.record_container_section": 9
+    },
+    "model_requests": 22,
+    "input_tokens": 675335,
+    "output_tokens": 9956,
+    "total_tokens": 685291
+  }
+}
