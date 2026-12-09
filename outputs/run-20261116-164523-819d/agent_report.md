@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** v14 · **Snapshot:** `snap-eff569f4a9925021`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 The Docker environment hosting the ICS lab presents critical risks through container escape and network bridging. The simulation container's Docker socket mount (E8) allows unrestricted control over the Docker host, enabling attackers to manipulate any container on the ICS network (192.168.95.45). The router container (E7) operates with CAP_NET_ADMIN and CAP_NET_RAW on both DMZ and ICS networks, creating a direct attack path from external networks to the process network. The PLC container (E2) and EWS workstation (E3) both have CAP_NET_ADMIN on the ICS network, widening the attack surface. These issues combine to create multiple vectors for disrupting physical process integrity and availability. The most dangerous path involves exploiting the simulation container's Docker socket access to reconfigure the router's network rules, then pivoting to the PLC. All ICS assets (PLC, simulation, and engineering workstation) are affected. No containers were skipped due to budget constraints.

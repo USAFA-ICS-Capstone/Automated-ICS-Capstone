@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** v6 · **Snapshot:** `snap-69b1cd146a835f16`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. Every finding below passed evidence validation and still needs human review. What it missed is in `comparison.md`.
-
 ## 1. Summary
 
 The Docker environment hosting the ICS lab has critical security gaps. Five containers (router, caldera, HMI, simulation, plc) run with elevated privileges (CAP_NET_ADMIN, root user) and expose sensitive networks (admin/ICS/DMZ). Image vulnerabilities are rampant: 195 in router, 1404 in caldera, 168 in HMI, 1600 in simulation, and 1599 in plc. The simulation and EWS containers have Docker socket mounts, enabling host-level control. Resource limits are missing across all containers, risking availability. Immediate remediation is required to prevent lateral movement and process disruption.

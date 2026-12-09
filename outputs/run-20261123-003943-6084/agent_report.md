@@ -4,8 +4,6 @@
 
 **Model:** `vm-qwen35-122b` (vllm / `Qwen/Qwen3.5-122B-A10B`) · **Prompt:** v15 · **Snapshot:** `snap-40aed951173a7b4f`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 The Docker-hosted ICS lab has critical security failures that provide multiple direct paths to the physical process controller (PLC). The most severe issue is the simulation container with Docker socket mounted (rw), enabling complete host compromise and bypassing all container isolation. The router container bridges all three networks (admin, DMZ, ICS) with IP forwarding enabled, creating a network pivot point. The Engineering Workstation (EWS) resides on the ICS process network with a hardcoded VNC password (changeme), providing direct remote access to PLC programming capability. The PLC's web interface is exposed externally on port 8080. All seven containers share the admin network, eliminating network segmentation. Multiple containers have hardcoded credentials (kali, EWS, HMI) and unnecessary CAP_NET_ADMIN capabilities. This configuration allows an attacker to reach the physical process through several paths: direct PLC web access, compromised EWS on the ICS network, or host escape via the simulation container's Docker socket.

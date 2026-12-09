@@ -136,12 +136,6 @@ def render_agent_markdown(r: AgentReport, mcp_servers: list[MCPServerInfo]) -> s
         f"**Model:** `{r.model.profile}` ({r.model.provider} / `{r.model.model}`) · "
         f"**Prompt:** {r.prompt_version} · **Snapshot:** `{r.snapshot_id}`\n"
     )
-    md.append(
-        "> What the agent found by itself with read-only MCP tools. It did not see the "
-        "deterministic findings. The findings are the agent's own claims and were not "
-        "checked against the collected data: review them by hand.\n"
-    )
-
     md.append("## 1. Summary\n")
     md.append(f"{r.executive_summary}\n")
     sev = severity_counts(r.findings)

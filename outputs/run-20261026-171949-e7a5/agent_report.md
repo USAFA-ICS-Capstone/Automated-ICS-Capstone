@@ -4,8 +4,6 @@
 
 **Model:** `local-qwen` (ollama / `qwen3:14b-ctx32k`) · **Prompt:** v4 · **Snapshot:** `snap-42ec19bd1e402794`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. Every finding below passed evidence validation and still needs human review. What it missed is in `comparison.md`.
-
 ## 1. Summary
 
 The Docker environment hosting the ICS lab has critical vulnerabilities in the grfics-router image, exposing the network to potential exploitation. Containers on the ICS network (PLC, EWS, simulation) and DMZ (router, Caldera) lack resource limits and have published ports, increasing risk. Immediate remediation is required to prevent OT process disruption and data compromise.

@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** v14 · **Snapshot:** `snap-fddee1d5180bab04`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 The Docker environment hosting the ICS lab has multiple critical and high-risk misconfigurations that could allow attackers to reach the PLC and physical process. The most dangerous path involves the simulation container's Docker socket bind mount (E8), which grants full host control and direct access to the ICS network (grficsv3_b-ics-net). The PLC container (188415e2db7e) has CAP_NET_ADMIN and runs as root, creating a direct attack surface. The router (37c1334f848d) and EWS (dc986d347ecc) containers also have elevated network capabilities and default credentials. Attackers could exploit these to manipulate network configurations, pivot between zones, or deploy malicious containers directly on the ICS network. All findings are based on container configurations and network topology; image vulnerability scans were not performed in this assessment.

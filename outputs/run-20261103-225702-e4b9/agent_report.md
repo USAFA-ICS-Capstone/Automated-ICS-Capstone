@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** v6 · **Snapshot:** `snap-17690ac30597eb8d`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. Every finding below passed evidence validation and still needs human review. What it missed is in `comparison.md`.
-
 ## 1. Summary
 
 The Docker environment for the ICS lab exhibits multiple critical security weaknesses. Seven containers have exposed services with high-severity image vulnerabilities (e.g., WireGuard, VNC, web interfaces) that could be exploited to compromise ICS components. Elevated capabilities (CAP_NET_ADMIN) in five containers enable network manipulation, while four containers run as root with no resource limits, increasing availability risks. Attacker tools (Caldera, Kali) are co-located with ICS components in the DMZ network, creating lateral movement pathways. Immediate remediation is required to prevent remote exploitation of critical infrastructure.
