@@ -133,11 +133,14 @@ argument_policy:
     # service_scan's top-1000 do NOT include Modbus 502 or most ICS ports.
     #   IT: 21 ftp, 22 ssh, 23 telnet, 80/443/8000/8080/8443 web, 445 smb,
     #       3389 rdp, 5900 vnc
+    #   GRFICS: 53 router DNS (dnsmasq), 5000 router firewall web UI (Flask),
+    #       6080 EWS noVNC, 8888 Caldera
+    #   (router WireGuard 51820 is UDP; this TCP connect scan cannot see it)
     #   ICS: 102 S7, 502 Modbus, 1911 Niagara Fox, 2404 IEC-104, 4840 OPC UA,
     #        20000 DNP3, 44818 EtherNet/IP
     # Connect scan (-sT): the agent container is not root.
     forced_flags:
-      nmap_scan: "-sT -Pn -T4 --open -p 21,22,23,80,102,443,445,502,1911,2404,3389,4840,5900,8000,8080,8443,20000,44818"
+      nmap_scan: "-sT -Pn -T4 --open -p 21,22,23,53,80,102,443,445,502,1911,2404,3389,4840,5000,5900,6080,8000,8080,8443,8888,20000,44818"
 
   # Phase 2: a Modbus read may only target the lab. `host` is optional - omitting
   # it reads the server's default device (the PLC). When given, it must be a lab
