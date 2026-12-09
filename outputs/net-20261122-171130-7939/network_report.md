@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** nx11 · **Snapshot:** ``
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 An attacker positioned within the 192.168.95.0/24 network can directly access the PLC at 192.168.95.10 on Modbus port 502, which successfully returns process data (critical). The 192.168.95.0/24 and 192.168.90.0/24 networks are not segmented, as hosts in 95.0/24 can reach 90.1's HTTP services (high). Multiple HTTP services are exposed on 95.0/24 hosts but lack ICS control protocol exposure (low). All live hosts were scanned, with no unresolved limitations.

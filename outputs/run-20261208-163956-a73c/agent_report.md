@@ -4,8 +4,6 @@
 
 **Model:** `vm-qwen35-122b` (vllm / `Qwen/Qwen3.5-122B-A10B`) · **Prompt:** v16 · **Snapshot:** `snap-fdfe666b43d879be`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 The Docker-hosted ICS lab environment presents critical security risks due to multiple containers with Docker socket access and a router that bridges all network zones including the ICS process network. The most dangerous attack paths involve: (1) compromising the simulation container which has Docker socket access and ICS network connectivity, enabling host escape and direct PLC access; (2) compromising the router which provides immediate access to all three network segments; and (3) compromising any container on the ICS network (plc, EWS, simulation, router) which grants direct access to the physical process control network. The PLC itself is directly exposed on port 8080 to all interfaces. All containers lack resource limits, creating systemic availability risks. The docker-audit-agent, while on an isolated network, also has Docker socket access creating a parallel host-compromise path.

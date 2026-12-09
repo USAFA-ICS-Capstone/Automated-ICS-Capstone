@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** nx2 · **Snapshot:** ``
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 The attacker can reach the HMI web interface (192.168.90.107) from the DMZ network, representing a high-severity exposure path to process control systems. No Modbus PLC (502/tcp) was reachable in the scanned networks, but the HMI's web proxy (8080/tcp) and the router's HTTP services (80, 8080, 8888) indicate potential segmentation failures. The 192.168.95.0/24 network remains unassessable due to a timeout, limiting visibility into the PLC's direct exposure status. The most dangerous path is through the HMI's web interface, which could allow lateral movement into the process network if credentials are compromised.

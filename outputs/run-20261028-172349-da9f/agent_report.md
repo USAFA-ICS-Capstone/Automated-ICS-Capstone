@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** v5 · **Snapshot:** `snap-fb281edbac80d479`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. Every finding below passed evidence validation and still needs human review. What it missed is in `comparison.md`.
-
 ## 1. Summary
 
 The agent produced no valid assessment (status: error). See errors below.

@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** nx12 · **Snapshot:** ``
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 The agent produced no valid assessment (status: error). See errors below.

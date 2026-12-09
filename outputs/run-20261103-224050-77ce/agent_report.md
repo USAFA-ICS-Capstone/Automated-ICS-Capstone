@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** v6 · **Snapshot:** `snap-f373af1bdb7c1c22`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. Every finding below passed evidence validation and still needs human review. What it missed is in `comparison.md`.
-
 ## 1. Summary
 
 The Docker environment for the ICS lab exhibits severe security risks due to unpatched container images with critical vulnerabilities. Both the 'ics-simulator' and 'opcua-server' containers use images with numerous unfixed flaws in Java libraries, web servers, and system dependencies, which could be exploited to compromise process integrity or availability. Network exposure cannot be fully assessed due to inspection failures, but the presence of high-severity issues in runtime images alone justifies urgent remediation.

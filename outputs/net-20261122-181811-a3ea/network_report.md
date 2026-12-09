@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** nx12 · **Snapshot:** ``
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 An attacker positioned in the DMZ (192.168.90.0/24) can directly reach the PLC (192.168.95.10) via Modbus/TCP port 502, which responds to register and coil reads. The HMI (192.168.90.107) is also exposed on port 8080, offering a high-risk entry point. Other hosts in the PLC network (192.168.95.0/24) expose HTTP servers but no Modbus services, indicating potential lateral movement opportunities. The most critical exposure is the live Modbus PLC, which could allow process state observation and manipulation. Segmentation between DMZ and PLC networks is ineffective, as no firewall rules block access to the PLC from the HMI network.

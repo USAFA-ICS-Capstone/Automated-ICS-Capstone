@@ -4,8 +4,6 @@
 
 **Model:** `vm-qwen35-122b` (vllm / `Qwen/Qwen3.5-122B-A10B`) · **Prompt:** nx12 · **Snapshot:** ``
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 From my network position, an attacker can directly reach the PLC network (192.168.95.0/24) and interact with multiple real Modbus process controllers. Seven PLCs (192.168.95.2, 192.168.95.10-15) respond on Modbus port 502 and return valid process register values, indicating direct access to the physical process control layer. Additionally, an HMI (192.168.90.107) with a web login interface is exposed on the DMZ network, and a Kali Linux attacker machine (192.168.90.6) with VNC access is present. The segmentation between networks appears ineffective as the PLC network is directly reachable from the assessment position.

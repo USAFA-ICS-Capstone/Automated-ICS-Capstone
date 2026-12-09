@@ -4,8 +4,6 @@
 
 **Model:** `vm-qwen35-122b` (vllm / `Qwen/Qwen3.5-122B-A10B`) · **Prompt:** nx13 · **Snapshot:** ``
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 From the assessed networks (192.168.95.0/24 and 192.168.90.0/24), an attacker can reach multiple Modbus field devices that respond to register reads, exposing process data. The actual PLC (at 172.18.0.4) is NOT directly reachable from this network position, indicating network segmentation is in place. However, seven Modbus field devices (192.168.95.2, 192.168.95.10-15) are directly accessible and return process register values. An HMI web interface is exposed on 192.168.90.107, and a Kali Linux machine with VNC is exposed on 192.168.90.6. The segmentation boundary appears to protect the PLC itself, but field devices remain exposed to the assessed network.

@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** v4 · **Snapshot:** `snap-42ec19bd1e402794`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. Every finding below passed evidence validation and still needs human review. What it missed is in `comparison.md`.
-
 ## 1. Summary
 
 The Docker environment hosting the ICS lab has critical security risks due to a vulnerable 'router' container with excessive capabilities and network exposure. The container's image contains 5 critical CVEs (3 fixable, 2 unpatched) and bridges multiple networks (admin, ICS, DMZ), creating a high-risk attack surface. Privileged network capabilities (CAP_NET_ADMIN, CAP_NET_RAW) could allow an attacker to manipulate ICS network traffic or escalate privileges.

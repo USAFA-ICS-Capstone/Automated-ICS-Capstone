@@ -4,8 +4,6 @@
 
 **Model:** `local-vllm` (vllm / `Qwen/Qwen3-32B`) · **Prompt:** v9 · **Snapshot:** `snap-18000523abbceada`
 
-> What the agent found by itself with read-only MCP tools. It did not see the deterministic findings. The findings are the agent's own claims and were not checked against the collected data: review them by hand.
-
 ## 1. Summary
 
 The Docker environment hosts multiple ICS-related images but lacks running containers beyond the audit agent. Critical risks include non-internal bridge networks exposing ICS services to the host network and potential vulnerabilities in unscanned images. High-risk issues like missing resource limits and privilege escalation capabilities cannot be verified due to tool constraints.
