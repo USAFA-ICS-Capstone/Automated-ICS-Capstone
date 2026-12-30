@@ -1,0 +1,10 @@
+{
+  "baseline": "clean-v1",
+  "baseline_fingerprint_sha256": "ace1974091c56c991da0e2ccbf90410603bf9fd1d2940a21e52c853aa009e20b",
+  "snapshot_id": "snap-cbace1539cae5bf9",
+  "verified_at": "2026-11-03T20:56:36.571118Z",
+  "since": "2026-11-03T20:56:09Z",
+  "project": "grficsv3",
+  "matches": true,
+  "differences": []
+}

@@ -1,0 +1,5 @@
+com.docker.compose.config-hash=a7e9cd15147bea5c06841a0964f52a400988f0a72b78dfeb616a4372652553b6
+com.docker.compose.project=grficsv3
+com.docker.compose.version=5.4.0
+com.docker.compose.volume=plc_volume
+

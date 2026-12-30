@@ -1,0 +1,30 @@
+{
+  "baseline": "clean-v1",
+  "baseline_fingerprint_sha256": "ace1974091c56c991da0e2ccbf90410603bf9fd1d2940a21e52c853aa009e20b",
+  "snapshot_id": "snap-1ac810d56d2f948e",
+  "verified_at": "2026-10-26T15:56:45.689234Z",
+  "since": "2026-10-26T15:56:17Z",
+  "matches": false,
+  "differences": [
+    "containers.docker-audit-socket-proxy: created 2026-10-20T19:28:11.781513674Z, before the reset",
+    "volumes.178657d8382a187d16eb64bc2fa8eebeb03f9bffd9165571d70f22ba81d268cd: created 2026-09-15T20:24:30Z, before the reset (contents were not restored)",
+    "volumes.219a34e579366d6fa7b492d5ade93130a0db7395ff7e1d9c68e2b516c8a21ee6: created 2026-09-15T00:49:29Z, before the reset (contents were not restored)",
+    "volumes.3291170a5778db9ef1f6c3ccc3b24c333e9a68ca057a4bbdb481ab2ad1381c7d: created 2026-09-15T00:40:19Z, before the reset (contents were not restored)",
+    "volumes.3a81f7aa43e94420c63e301023cd9c1c0769859325179bf99674330b0b2bb690: created 2026-09-17T01:59:06Z, before the reset (contents were not restored)",
+    "volumes.8567163aec51887f45ae8b3dab96dea16aa0d31415755e030aff6c7bfee1569d: created 2026-09-15T01:01:05Z, before the reset (contents were not restored)",
+    "volumes.bloodhound_neo4j-data: created 2026-09-15T00:40:19Z, before the reset (contents were not restored)",
+    "volumes.bloodhound_postgres-data: created 2026-09-15T00:40:19Z, before the reset (contents were not restored)",
+    "volumes.c401f93b361fcbc79048231cc289599be86865a7c70c0dcf53bda5c24d5e8601: created 2026-09-15T00:45:15Z, before the reset (contents were not restored)",
+    "volumes.docker-audit-agent_trivy-cache: created 2026-10-20T19:30:25Z, before the reset (contents were not restored)",
+    "volumes.e315f913b5b72800940798f0de45f3b9af27da42334a2656c5142e16a3caf991: created 2026-09-15T00:46:54Z, before the reset (contents were not restored)",
+    "volumes.ics_range_fuxa_appdata: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)",
+    "volumes.ics_range_fuxa_db: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)",
+    "volumes.ics_range_fuxa_images: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)",
+    "volumes.ics_range_fuxa_logs: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)",
+    "volumes.ics_range_openplc_data: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)",
+    "volumes.ics_range_shuffle_apps: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)",
+    "volumes.ics_range_shuffle_db_data: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)",
+    "volumes.ics_range_shuffle_files: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)",
+    "volumes.ics_range_wazuh_var_data: created 2026-09-09T16:25:15Z, before the reset (contents were not restored)"
+  ]
+}

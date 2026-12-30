@@ -1,0 +1,17 @@
+{
+  "baseline": "clean-v1",
+  "baseline_fingerprint_sha256": "ace1974091c56c991da0e2ccbf90410603bf9fd1d2940a21e52c853aa009e20b",
+  "snapshot_id": "snap-4969eae9531dec8d",
+  "verified_at": "2026-11-10T04:22:10.933280Z",
+  "since": "2026-11-10T04:21:43Z",
+  "project": "grficsv3",
+  "matches": false,
+  "differences": [
+    "containers.docker-audit-socket-proxy: missing",
+    "images.sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459: missing",
+    "networks.docker-audit-agent_default: missing",
+    "networks.docker-audit-mgmt: missing",
+    "networks.docker-audit-proxy_default: missing",
+    "volumes.docker-audit-agent_trivy-cache: missing"
+  ]
+}

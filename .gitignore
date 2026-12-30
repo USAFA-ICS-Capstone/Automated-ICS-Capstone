@@ -12,8 +12,10 @@ dist/
 .env
 
 # Generated data (SQLite DBs, agent conversations, range baselines)
-data/*
-!data/.gitkeep
+# data/ is committed (SQLite DBs, agent sessions, range baselines) so it can be
+# restored from GitHub. SQLite's temporary side files are not.
+data/**/*.db-shm
+data/**/*.db-wal
 
 # Run reports in outputs/ are committed so the team can review them.
 # They are redacted (credential values show as <redacted>).

@@ -1,0 +1,5 @@
+com.docker.compose.config-hash=50d65b31533650c33950f13449c864acd0fd4884e7762e846429e090da834862
+com.docker.compose.project=grficsv3
+com.docker.compose.version=5.4.0
+com.docker.compose.volume=scadalts_db
+

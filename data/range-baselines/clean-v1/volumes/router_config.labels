@@ -1,0 +1,5 @@
+com.docker.compose.config-hash=44e5d35d17aeaf64e4187a909f82b2371805fe02ecf3d6b0301993775ae88ef6
+com.docker.compose.project=grficsv3
+com.docker.compose.version=5.4.0
+com.docker.compose.volume=router_config
+

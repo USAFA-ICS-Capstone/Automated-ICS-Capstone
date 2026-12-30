@@ -1,0 +1,1291 @@
+{
+  "name": "clean-v1",
+  "recorded_at": "2026-10-21T00:18:38.176891Z",
+  "snapshot_id": "snap-128c413894057962",
+  "fingerprint_sha256": "ace1974091c56c991da0e2ccbf90410603bf9fd1d2940a21e52c853aa009e20b",
+  "fingerprint": {
+    "docker": {
+      "version": "29.7.2",
+      "platform": "Docker Desktop 4.88.1 (237512)"
+    },
+    "containers": {
+      "EWS": {
+        "name": "EWS",
+        "image_ref": "fortiphyd/grfics-workstation",
+        "image_id": "sha256:0e9f4e94459b37f0d790cd3c8f1cade609dd8f14fbfc1fa07105c1d9df62b5b4",
+        "state": "running",
+        "user": "root",
+        "privileged": false,
+        "cap_add": [
+          "NET_ADMIN"
+        ],
+        "cap_drop": [],
+        "security_opt": [],
+        "devices": [],
+        "network_mode": "grficsv3_b-ics-net",
+        "pid_mode": "",
+        "ipc_mode": "private",
+        "uts_mode": "",
+        "userns_mode": "",
+        "readonly_rootfs": false,
+        "mounts": [],
+        "ports": [
+          {
+            "container_port": "6080",
+            "protocol": "tcp",
+            "host_ip": "",
+            "host_port": "6080"
+          }
+        ],
+        "networks": [
+          "grficsv3_a-grfics-admin",
+          "grficsv3_b-ics-net"
+        ],
+        "sysctls": {},
+        "memory_limit": 0,
+        "nano_cpus": 0,
+        "cpu_quota": 0,
+        "pids_limit": null,
+        "restart_policy": "no",
+        "env_names": [
+          "PATH",
+          "DISPLAY",
+          "NOVNC_PORT",
+          "VNC_PORT",
+          "VNC_PASSWORD",
+          "RESOLUTION",
+          "USERNAME",
+          "HOME"
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "14c32717c5e5057d89bbf0aaf139c36a22041f4c02e9b3d94cb695e2e6ccf74a",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:87f88e7fd3f9de0892c5d4228bb0de05aed6e8e9f87b87814dc2eb44437ebb4c",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.project.config_files": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3/docker-compose.yml,/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/grfics/docker-compose.macos.yml",
+          "com.docker.compose.project.working_dir": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3",
+          "com.docker.compose.service": "ews",
+          "com.docker.compose.version": "5.4.0",
+          "com.grfics.service": "EWS",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        },
+        "compose_project": "grficsv3",
+        "compose_service": "ews"
+      },
+      "HMI": {
+        "name": "HMI",
+        "image_ref": "fortiphyd/grfics-scadalts",
+        "image_id": "sha256:83f3f576e769cb6878ee1188ee8ae79708a1efb5260a4c22022ba0b3171b1bbe",
+        "state": "running",
+        "user": "",
+        "privileged": false,
+        "cap_add": [
+          "NET_ADMIN"
+        ],
+        "cap_drop": [],
+        "security_opt": [],
+        "devices": [],
+        "network_mode": "grficsv3_c-dmz-net",
+        "pid_mode": "",
+        "ipc_mode": "private",
+        "uts_mode": "",
+        "userns_mode": "",
+        "readonly_rootfs": false,
+        "mounts": [
+          {
+            "type": "volume",
+            "source": "/var/lib/docker/volumes/scadalts_db/_data",
+            "destination": "/var/lib/mysql",
+            "read_write": true
+          }
+        ],
+        "ports": [
+          {
+            "container_port": "8080",
+            "protocol": "tcp",
+            "host_ip": "",
+            "host_port": "6081"
+          }
+        ],
+        "networks": [
+          "grficsv3_a-grfics-admin",
+          "grficsv3_c-dmz-net"
+        ],
+        "sysctls": {},
+        "memory_limit": 0,
+        "nano_cpus": 0,
+        "cpu_quota": 0,
+        "pids_limit": null,
+        "restart_policy": "no",
+        "env_names": [
+          "PATH",
+          "JAVA_HOME",
+          "LANG",
+          "LANGUAGE",
+          "LC_ALL",
+          "JAVA_VERSION",
+          "SCADA_LTS_VERSION",
+          "CATALINA_HOME",
+          "MYSQL_ROOT_PASSWORD",
+          "MYSQL_DATABASE",
+          "MYSQL_USER",
+          "MYSQL_PASSWORD",
+          "TOMCAT_USER",
+          "TOMCAT_PASSWORD"
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "685d2aca2e80042a6f390caf5d31860834abcc25b49cb340e553454e40bcac64",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:6a6f572ee7dbef8a1d4bce358b2fcdb7e3ace8184efbb8dbfaeeb2bcf4af30c9",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.project.config_files": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3/docker-compose.yml,/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/grfics/docker-compose.macos.yml",
+          "com.docker.compose.project.working_dir": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3",
+          "com.docker.compose.service": "hmi",
+          "com.docker.compose.version": "5.4.0",
+          "com.grfics.service": "HMI",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        },
+        "compose_project": "grficsv3",
+        "compose_service": "hmi"
+      },
+      "caldera": {
+        "name": "caldera",
+        "image_ref": "fortiphyd/grfics-caldera",
+        "image_id": "sha256:a7a3edc9ef1661a3d0fbb8ad4fa40540490bc5d50ace08ba363bc36f07c1d5e1",
+        "state": "running",
+        "user": "",
+        "privileged": false,
+        "cap_add": [],
+        "cap_drop": [],
+        "security_opt": [],
+        "devices": [],
+        "network_mode": "grficsv3_c-dmz-net",
+        "pid_mode": "",
+        "ipc_mode": "private",
+        "uts_mode": "",
+        "userns_mode": "",
+        "readonly_rootfs": false,
+        "mounts": [],
+        "ports": [
+          {
+            "container_port": "8888",
+            "protocol": "tcp",
+            "host_ip": "",
+            "host_port": "8888"
+          }
+        ],
+        "networks": [
+          "grficsv3_a-grfics-admin",
+          "grficsv3_c-dmz-net"
+        ],
+        "sysctls": {},
+        "memory_limit": 0,
+        "nano_cpus": 0,
+        "cpu_quota": 0,
+        "pids_limit": null,
+        "restart_policy": "unless-stopped",
+        "env_names": [
+          "PATH",
+          "VARIANT"
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "8d98b1017629a0a54f018bc52d733450e6c9340110e131466d4e6a51578f8876",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:adf27c07c98f80f71507c4d8cecb0a370224ba684a96e7b5251e742a71534df8",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.project.config_files": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3/docker-compose.yml,/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/grfics/docker-compose.macos.yml",
+          "com.docker.compose.project.working_dir": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3",
+          "com.docker.compose.service": "caldera",
+          "com.docker.compose.version": "5.4.0",
+          "com.grfics.service": "caldera",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        },
+        "compose_project": "grficsv3",
+        "compose_service": "caldera"
+      },
+      "docker-audit-socket-proxy": {
+        "name": "docker-audit-socket-proxy",
+        "image_ref": "tecnativa/docker-socket-proxy:v0.5.0",
+        "image_id": "sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459",
+        "state": "running",
+        "user": "root",
+        "privileged": false,
+        "cap_add": [],
+        "cap_drop": [],
+        "security_opt": [
+          "no-new-privileges:true"
+        ],
+        "devices": [],
+        "network_mode": "docker-audit-proxy_default",
+        "pid_mode": "",
+        "ipc_mode": "private",
+        "uts_mode": "",
+        "userns_mode": "",
+        "readonly_rootfs": true,
+        "mounts": [
+          {
+            "type": "bind",
+            "source": "/var/run/docker.sock",
+            "destination": "/var/run/docker.sock",
+            "read_write": false
+          }
+        ],
+        "ports": [
+          {
+            "container_port": "2375",
+            "protocol": "tcp",
+            "host_ip": "127.0.0.1",
+            "host_port": "2375"
+          }
+        ],
+        "networks": [
+          "docker-audit-mgmt",
+          "docker-audit-proxy_default"
+        ],
+        "sysctls": {},
+        "memory_limit": 0,
+        "nano_cpus": 0,
+        "cpu_quota": 0,
+        "pids_limit": null,
+        "restart_policy": "unless-stopped",
+        "env_names": [
+          "SECRETS",
+          "SYSTEM",
+          "VOLUMES",
+          "PLUGINS",
+          "VERSION",
+          "INFO",
+          "CONTAINERS",
+          "SWARM",
+          "AUTH",
+          "BUILD",
+          "POST",
+          "NETWORKS",
+          "EXEC",
+          "IMAGES",
+          "PATH",
+          "HAPROXY_VERSION",
+          "HAPROXY_URL",
+          "HAPROXY_SHA256",
+          "ALLOW_RESTARTS",
+          "ALLOW_STOP",
+          "ALLOW_START",
+          "COMMIT",
+          "CONFIGS",
+          "DISABLE_IPV6",
+          "DISTRIBUTION",
+          "EVENTS",
+          "GRPC",
+          "LOG_LEVEL",
+          "NODES",
+          "PING",
+          "SERVICES",
+          "SESSION",
+          "SOCKET_PATH",
+          "TASKS"
+        ],
+        "labels": {
+          "com.docker-audit.role": "read-only-docker-api-proxy",
+          "com.docker.compose.config-hash": "fbc1360749859a6c5046900c772b74f9ff7c0da91698fff27902f76119b41c41",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:c50ae24d0d3ec88b8cf07fbd9e7e262eba91caf846e632e1a01ad5bbfaa9f47d",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "docker-audit-proxy",
+          "com.docker.compose.project.config_files": "/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/socket-proxy/compose.yml",
+          "com.docker.compose.project.working_dir": "/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/socket-proxy",
+          "com.docker.compose.service": "docker-socket-proxy",
+          "com.docker.compose.version": "5.4.0",
+          "org.opencontainers.image.created": "2026-07-27T09:28:41.172Z",
+          "org.opencontainers.image.description": "Proxy over your Docker socket to restrict which requests it accepts",
+          "org.opencontainers.image.licenses": "Apache-2.0",
+          "org.opencontainers.image.revision": "2e118a0c0c66e1831f68b7afd6d49ad3e2f96b5d",
+          "org.opencontainers.image.source": "https://github.com/Tecnativa/docker-socket-proxy",
+          "org.opencontainers.image.title": "docker-socket-proxy",
+          "org.opencontainers.image.url": "https://github.com/Tecnativa/docker-socket-proxy",
+          "org.opencontainers.image.version": "v0.5.0"
+        },
+        "compose_project": "docker-audit-proxy",
+        "compose_service": "docker-socket-proxy"
+      },
+      "kali": {
+        "name": "kali",
+        "image_ref": "fortiphyd/grfics-attacker",
+        "image_id": "sha256:6cd239bfad704904054275db07f486d1531e4e61781a7bff3603af428e9b3d8b",
+        "state": "running",
+        "user": "root",
+        "privileged": false,
+        "cap_add": [
+          "NET_ADMIN"
+        ],
+        "cap_drop": [],
+        "security_opt": [],
+        "devices": [],
+        "network_mode": "grficsv3_c-dmz-net",
+        "pid_mode": "",
+        "ipc_mode": "private",
+        "uts_mode": "",
+        "userns_mode": "",
+        "readonly_rootfs": false,
+        "mounts": [],
+        "ports": [
+          {
+            "container_port": "6080",
+            "protocol": "tcp",
+            "host_ip": "",
+            "host_port": "6088"
+          }
+        ],
+        "networks": [
+          "grficsv3_a-grfics-admin",
+          "grficsv3_c-dmz-net"
+        ],
+        "sysctls": {
+          "net.ipv4.conf.all.arp_announce": "2",
+          "net.ipv4.conf.default.arp_announce": "2"
+        },
+        "memory_limit": 0,
+        "nano_cpus": 0,
+        "cpu_quota": 0,
+        "pids_limit": null,
+        "restart_policy": "no",
+        "env_names": [
+          "PATH",
+          "LANG",
+          "DISPLAY",
+          "NOVNC_PORT",
+          "VNC_PORT",
+          "VNC_PASSWORD",
+          "RESOLUTION",
+          "USERNAME",
+          "HOME"
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "8628c8fd7731646cfd51005159842b916544a17f4335e6706a54484df4461f04",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:4eee7002ca94170947f6ae51da3fff35c16b602b3701587124793f177a7c8a04",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.project.config_files": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3/docker-compose.yml,/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/grfics/docker-compose.macos.yml",
+          "com.docker.compose.project.working_dir": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3",
+          "com.docker.compose.service": "kali",
+          "com.docker.compose.version": "5.4.0",
+          "com.grfics.service": "kali",
+          "io.buildah.version": "1.43.2",
+          "org.opencontainers.image.authors": "Kali Developers <devel@kali.org>",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.description": "Official Kali Linux container image for kali-rolling",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.source": "https://gitlab.com/kalilinux/build-scripts/kali-docker",
+          "org.opencontainers.image.title": "Kali Linux (kali-rolling branch)",
+          "org.opencontainers.image.url": "https://www.kali.org/",
+          "org.opencontainers.image.vendor": "OffSec",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        },
+        "compose_project": "grficsv3",
+        "compose_service": "kali"
+      },
+      "plc": {
+        "name": "plc",
+        "image_ref": "fortiphyd/grfics-plc",
+        "image_id": "sha256:7397c8440578dd8e9ff01133445ed264f1166beb5f00fc72d476d738b9797987",
+        "state": "running",
+        "user": "",
+        "privileged": false,
+        "cap_add": [
+          "NET_ADMIN"
+        ],
+        "cap_drop": [],
+        "security_opt": [],
+        "devices": [],
+        "network_mode": "grficsv3_b-ics-net",
+        "pid_mode": "",
+        "ipc_mode": "private",
+        "uts_mode": "",
+        "userns_mode": "",
+        "readonly_rootfs": false,
+        "mounts": [
+          {
+            "type": "volume",
+            "source": "/var/lib/docker/volumes/plc_volume/_data",
+            "destination": "/docker_persistent",
+            "read_write": true
+          }
+        ],
+        "ports": [
+          {
+            "container_port": "8080",
+            "protocol": "tcp",
+            "host_ip": "",
+            "host_port": "8080"
+          }
+        ],
+        "networks": [
+          "grficsv3_a-grfics-admin",
+          "grficsv3_b-ics-net"
+        ],
+        "sysctls": {},
+        "memory_limit": 0,
+        "nano_cpus": 0,
+        "cpu_quota": 0,
+        "pids_limit": null,
+        "restart_policy": "no",
+        "env_names": [
+          "PATH"
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "d402b362714de46a746259f21574bc8cc632e44faa6acbf4167e045f3d4b77db",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:6991d170f9da40f607b298cf83922e26983e68daa1d9cf95f930f37e8332748c",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.project.config_files": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3/docker-compose.yml,/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/grfics/docker-compose.macos.yml",
+          "com.docker.compose.project.working_dir": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3",
+          "com.docker.compose.service": "plc",
+          "com.docker.compose.version": "5.4.0",
+          "com.grfics.service": "plc",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        },
+        "compose_project": "grficsv3",
+        "compose_service": "plc"
+      },
+      "router": {
+        "name": "router",
+        "image_ref": "fortiphyd/grfics-router",
+        "image_id": "sha256:9b9a167e5c78c933a44af0f47f62f6071294aac435e9f8f472a94d33396a94f3",
+        "state": "running",
+        "user": "",
+        "privileged": false,
+        "cap_add": [
+          "NET_ADMIN",
+          "NET_RAW"
+        ],
+        "cap_drop": [],
+        "security_opt": [],
+        "devices": [],
+        "network_mode": "grficsv3_a-grfics-admin",
+        "pid_mode": "",
+        "ipc_mode": "private",
+        "uts_mode": "",
+        "userns_mode": "",
+        "readonly_rootfs": false,
+        "mounts": [
+          {
+            "type": "volume",
+            "source": "/var/lib/docker/volumes/router_config/_data",
+            "destination": "/etc/firewall",
+            "read_write": true
+          }
+        ],
+        "ports": [
+          {
+            "container_port": "51820",
+            "protocol": "udp",
+            "host_ip": "",
+            "host_port": "51820"
+          }
+        ],
+        "networks": [
+          "grficsv3_a-grfics-admin",
+          "grficsv3_b-ics-net",
+          "grficsv3_c-dmz-net"
+        ],
+        "sysctls": {
+          "net.ipv4.ip_forward": "1"
+        },
+        "memory_limit": 0,
+        "nano_cpus": 0,
+        "cpu_quota": 0,
+        "pids_limit": null,
+        "restart_policy": "unless-stopped",
+        "env_names": [
+          "FWUI_SECRET_KEY",
+          "PATH"
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "46d5023e030dd65c9119e70ef93cef5a2a70e13a3296c246fc59fba3e19ad62a",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:96c207bb506942d9a048c804ec7cd696982e82c12cad426e92ba0ec765bd906b",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.project.config_files": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3/docker-compose.yml,/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/grfics/docker-compose.macos.yml",
+          "com.docker.compose.project.working_dir": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3",
+          "com.docker.compose.service": "router",
+          "com.docker.compose.version": "5.4.0",
+          "com.grfics.service": "router",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        },
+        "compose_project": "grficsv3",
+        "compose_service": "router"
+      },
+      "simulation": {
+        "name": "simulation",
+        "image_ref": "fortiphyd/grfics-simulation",
+        "image_id": "sha256:ed3517811da2c4a542bf28b5f19f939ade8aa4d7ab1ac2de63c16087b34dd756",
+        "state": "running",
+        "user": "",
+        "privileged": false,
+        "cap_add": [
+          "NET_ADMIN"
+        ],
+        "cap_drop": [],
+        "security_opt": [],
+        "devices": [],
+        "network_mode": "grficsv3_b-ics-net",
+        "pid_mode": "",
+        "ipc_mode": "private",
+        "uts_mode": "",
+        "userns_mode": "",
+        "readonly_rootfs": false,
+        "mounts": [
+          {
+            "type": "bind",
+            "source": "/var/run/docker.sock",
+            "destination": "/var/run/docker.sock",
+            "read_write": true
+          }
+        ],
+        "ports": [
+          {
+            "container_port": "80",
+            "protocol": "tcp",
+            "host_ip": "",
+            "host_port": "80"
+          }
+        ],
+        "networks": [
+          "grficsv3_a-grfics-admin",
+          "grficsv3_b-ics-net"
+        ],
+        "sysctls": {},
+        "memory_limit": 0,
+        "nano_cpus": 0,
+        "cpu_quota": 0,
+        "pids_limit": null,
+        "restart_policy": "no",
+        "env_names": [
+          "PATH",
+          "LANG",
+          "GPG_KEY",
+          "PYTHON_VERSION",
+          "PYTHON_SHA256"
+        ],
+        "labels": {
+          "com.docker.compose.config-hash": "9b6e6bc272720a94a5f3418aabbf46d07df9ab2bf6a93a5f41a078940c286ef5",
+          "com.docker.compose.container-number": "1",
+          "com.docker.compose.depends_on": "",
+          "com.docker.compose.image": "sha256:f6f98b149f131bdaf17d0cd44b4b203ad1da6b411d1a9b78babed68965ac3e5b",
+          "com.docker.compose.oneoff": "False",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.project.config_files": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3/docker-compose.yml,/Users/mohamed_metwally/SeniorYear/Capstone/Automated-ICS-Capstone/deploy/grfics/docker-compose.macos.yml",
+          "com.docker.compose.project.working_dir": "/Users/mohamed_metwally/SeniorYear/Capstone/GRFICSv3",
+          "com.docker.compose.service": "simulation",
+          "com.docker.compose.version": "5.4.0",
+          "com.grfics.service": "simulation",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        },
+        "compose_project": "grficsv3",
+        "compose_service": "simulation"
+      }
+    },
+    "images": {
+      "sha256:0e9f4e94459b37f0d790cd3c8f1cade609dd8f14fbfc1fa07105c1d9df62b5b4": {
+        "id": "sha256:0e9f4e94459b37f0d790cd3c8f1cade609dd8f14fbfc1fa07105c1d9df62b5b4",
+        "tags": [
+          "fortiphyd/grfics-workstation:latest"
+        ],
+        "digests": [
+          "fortiphyd/grfics-workstation@sha256:0e9f4e94459b37f0d790cd3c8f1cade609dd8f14fbfc1fa07105c1d9df62b5b4"
+        ],
+        "created": "2026-10-20T21:20:47.306356321Z",
+        "architecture": "arm64",
+        "os": "linux",
+        "size": 1851218458,
+        "user": "root",
+        "exposed_ports": [
+          "5900/tcp",
+          "6080/tcp"
+        ],
+        "env_names": [
+          "PATH",
+          "DISPLAY",
+          "NOVNC_PORT",
+          "VNC_PORT",
+          "VNC_PASSWORD",
+          "RESOLUTION",
+          "USERNAME",
+          "HOME"
+        ],
+        "labels": {
+          "com.grfics.service": "EWS",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        }
+      },
+      "sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459": {
+        "id": "sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459",
+        "tags": [
+          "tecnativa/docker-socket-proxy:v0.5.0"
+        ],
+        "digests": [
+          "tecnativa/docker-socket-proxy@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459"
+        ],
+        "created": "2026-07-27T09:28:37.450580636Z",
+        "architecture": "arm64",
+        "os": "linux",
+        "size": 20551138,
+        "user": "root",
+        "exposed_ports": [
+          "2375/tcp"
+        ],
+        "env_names": [
+          "PATH",
+          "HAPROXY_VERSION",
+          "HAPROXY_URL",
+          "HAPROXY_SHA256",
+          "ALLOW_RESTARTS",
+          "ALLOW_STOP",
+          "ALLOW_START",
+          "AUTH",
+          "BUILD",
+          "COMMIT",
+          "CONFIGS",
+          "CONTAINERS",
+          "DISABLE_IPV6",
+          "DISTRIBUTION",
+          "EVENTS",
+          "EXEC",
+          "GRPC",
+          "IMAGES",
+          "INFO",
+          "LOG_LEVEL",
+          "NETWORKS",
+          "NODES",
+          "PING",
+          "PLUGINS",
+          "POST",
+          "SECRETS",
+          "SERVICES",
+          "SESSION",
+          "SOCKET_PATH",
+          "SWARM",
+          "SYSTEM",
+          "TASKS",
+          "VERSION",
+          "VOLUMES"
+        ],
+        "labels": {
+          "org.opencontainers.image.created": "2026-07-27T09:28:41.172Z",
+          "org.opencontainers.image.description": "Proxy over your Docker socket to restrict which requests it accepts",
+          "org.opencontainers.image.licenses": "Apache-2.0",
+          "org.opencontainers.image.revision": "2e118a0c0c66e1831f68b7afd6d49ad3e2f96b5d",
+          "org.opencontainers.image.source": "https://github.com/Tecnativa/docker-socket-proxy",
+          "org.opencontainers.image.title": "docker-socket-proxy",
+          "org.opencontainers.image.url": "https://github.com/Tecnativa/docker-socket-proxy",
+          "org.opencontainers.image.version": "v0.5.0"
+        }
+      },
+      "sha256:6cd239bfad704904054275db07f486d1531e4e61781a7bff3603af428e9b3d8b": {
+        "id": "sha256:6cd239bfad704904054275db07f486d1531e4e61781a7bff3603af428e9b3d8b",
+        "tags": [
+          "fortiphyd/grfics-attacker:latest"
+        ],
+        "digests": [
+          "fortiphyd/grfics-attacker@sha256:6cd239bfad704904054275db07f486d1531e4e61781a7bff3603af428e9b3d8b"
+        ],
+        "created": "2026-10-20T21:03:53.597087257Z",
+        "architecture": "arm64",
+        "os": "linux",
+        "size": 1678312737,
+        "user": "root",
+        "exposed_ports": [
+          "5900/tcp",
+          "6080/tcp"
+        ],
+        "env_names": [
+          "PATH",
+          "LANG",
+          "DISPLAY",
+          "NOVNC_PORT",
+          "VNC_PORT",
+          "VNC_PASSWORD",
+          "RESOLUTION",
+          "USERNAME",
+          "HOME"
+        ],
+        "labels": {
+          "com.grfics.service": "kali",
+          "io.buildah.version": "1.43.2",
+          "org.opencontainers.image.authors": "Kali Developers <devel@kali.org>",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.description": "Official Kali Linux container image for kali-rolling",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.source": "https://gitlab.com/kalilinux/build-scripts/kali-docker",
+          "org.opencontainers.image.title": "Kali Linux (kali-rolling branch)",
+          "org.opencontainers.image.url": "https://www.kali.org/",
+          "org.opencontainers.image.vendor": "OffSec",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        }
+      },
+      "sha256:7397c8440578dd8e9ff01133445ed264f1166beb5f00fc72d476d738b9797987": {
+        "id": "sha256:7397c8440578dd8e9ff01133445ed264f1166beb5f00fc72d476d738b9797987",
+        "tags": [
+          "fortiphyd/grfics-plc:latest"
+        ],
+        "digests": [
+          "fortiphyd/grfics-plc@sha256:7397c8440578dd8e9ff01133445ed264f1166beb5f00fc72d476d738b9797987"
+        ],
+        "created": "2026-10-20T21:08:45.603925231Z",
+        "architecture": "arm64",
+        "os": "linux",
+        "size": 356827780,
+        "user": "",
+        "exposed_ports": [],
+        "env_names": [
+          "PATH"
+        ],
+        "labels": {
+          "com.grfics.service": "plc",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        }
+      },
+      "sha256:83f3f576e769cb6878ee1188ee8ae79708a1efb5260a4c22022ba0b3171b1bbe": {
+        "id": "sha256:83f3f576e769cb6878ee1188ee8ae79708a1efb5260a4c22022ba0b3171b1bbe",
+        "tags": [
+          "fortiphyd/grfics-scadalts:latest"
+        ],
+        "digests": [
+          "fortiphyd/grfics-scadalts@sha256:83f3f576e769cb6878ee1188ee8ae79708a1efb5260a4c22022ba0b3171b1bbe"
+        ],
+        "created": "2026-10-20T21:16:25.883410203Z",
+        "architecture": "arm64",
+        "os": "linux",
+        "size": 568213251,
+        "user": "",
+        "exposed_ports": [
+          "3306/tcp",
+          "8080/tcp"
+        ],
+        "env_names": [
+          "PATH",
+          "JAVA_HOME",
+          "LANG",
+          "LANGUAGE",
+          "LC_ALL",
+          "JAVA_VERSION",
+          "SCADA_LTS_VERSION",
+          "CATALINA_HOME",
+          "MYSQL_ROOT_PASSWORD",
+          "MYSQL_DATABASE",
+          "MYSQL_USER",
+          "MYSQL_PASSWORD",
+          "TOMCAT_USER",
+          "TOMCAT_PASSWORD"
+        ],
+        "labels": {
+          "com.grfics.service": "HMI",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        }
+      },
+      "sha256:9b9a167e5c78c933a44af0f47f62f6071294aac435e9f8f472a94d33396a94f3": {
+        "id": "sha256:9b9a167e5c78c933a44af0f47f62f6071294aac435e9f8f472a94d33396a94f3",
+        "tags": [
+          "fortiphyd/grfics-router:latest"
+        ],
+        "digests": [
+          "fortiphyd/grfics-router@sha256:9b9a167e5c78c933a44af0f47f62f6071294aac435e9f8f472a94d33396a94f3"
+        ],
+        "created": "2026-10-20T21:15:27.296059768Z",
+        "architecture": "arm64",
+        "os": "linux",
+        "size": 74839639,
+        "user": "",
+        "exposed_ports": [],
+        "env_names": [
+          "PATH"
+        ],
+        "labels": {
+          "com.grfics.service": "router",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        }
+      },
+      "sha256:a7a3edc9ef1661a3d0fbb8ad4fa40540490bc5d50ace08ba363bc36f07c1d5e1": {
+        "id": "sha256:a7a3edc9ef1661a3d0fbb8ad4fa40540490bc5d50ace08ba363bc36f07c1d5e1",
+        "tags": [
+          "fortiphyd/grfics-caldera:latest"
+        ],
+        "digests": [
+          "fortiphyd/grfics-caldera@sha256:a7a3edc9ef1661a3d0fbb8ad4fa40540490bc5d50ace08ba363bc36f07c1d5e1"
+        ],
+        "created": "2026-10-20T21:11:24.808396753Z",
+        "architecture": "arm64",
+        "os": "linux",
+        "size": 2603508269,
+        "user": "",
+        "exposed_ports": [
+          "2222/tcp",
+          "7010/tcp",
+          "7011/udp",
+          "7012/tcp",
+          "8022/tcp",
+          "8443/tcp",
+          "8853/tcp",
+          "8888/tcp"
+        ],
+        "env_names": [
+          "PATH",
+          "VARIANT"
+        ],
+        "labels": {
+          "com.grfics.service": "caldera",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        }
+      },
+      "sha256:ed3517811da2c4a542bf28b5f19f939ade8aa4d7ab1ac2de63c16087b34dd756": {
+        "id": "sha256:ed3517811da2c4a542bf28b5f19f939ade8aa4d7ab1ac2de63c16087b34dd756",
+        "tags": [
+          "fortiphyd/grfics-simulation:latest"
+        ],
+        "digests": [
+          "fortiphyd/grfics-simulation@sha256:ed3517811da2c4a542bf28b5f19f939ade8aa4d7ab1ac2de63c16087b34dd756"
+        ],
+        "created": "2026-10-20T21:14:36.321066493Z",
+        "architecture": "arm64",
+        "os": "linux",
+        "size": 603519773,
+        "user": "",
+        "exposed_ports": [],
+        "env_names": [
+          "PATH",
+          "LANG",
+          "GPG_KEY",
+          "PYTHON_VERSION",
+          "PYTHON_SHA256"
+        ],
+        "labels": {
+          "com.grfics.service": "simulation",
+          "org.opencontainers.image.created": "2026-10-20T21:00:59Z",
+          "org.opencontainers.image.revision": "v1.3.3-2-g8d611b7",
+          "org.opencontainers.image.version": "v1.3.3-2-g8d611b7"
+        }
+      }
+    },
+    "networks": {
+      "bridge": {
+        "name": "bridge",
+        "driver": "bridge",
+        "scope": "local",
+        "internal": false,
+        "attachable": false,
+        "subnets": [
+          "172.17.0.0/16"
+        ],
+        "gateways": [
+          "172.17.0.1"
+        ],
+        "containers": []
+      },
+      "docker-audit-agent_default": {
+        "name": "docker-audit-agent_default",
+        "driver": "bridge",
+        "scope": "local",
+        "internal": false,
+        "attachable": false,
+        "subnets": [
+          "172.22.0.0/16"
+        ],
+        "gateways": [
+          "172.22.0.1"
+        ],
+        "containers": []
+      },
+      "docker-audit-mgmt": {
+        "name": "docker-audit-mgmt",
+        "driver": "bridge",
+        "scope": "local",
+        "internal": true,
+        "attachable": false,
+        "subnets": [
+          "172.21.0.0/16"
+        ],
+        "gateways": [
+          "172.21.0.1"
+        ],
+        "containers": [
+          "docker-audit-socket-proxy"
+        ]
+      },
+      "docker-audit-proxy_default": {
+        "name": "docker-audit-proxy_default",
+        "driver": "bridge",
+        "scope": "local",
+        "internal": false,
+        "attachable": false,
+        "subnets": [
+          "172.19.0.0/16"
+        ],
+        "gateways": [
+          "172.19.0.1"
+        ],
+        "containers": [
+          "docker-audit-socket-proxy"
+        ]
+      },
+      "grficsv3_a-grfics-admin": {
+        "name": "grficsv3_a-grfics-admin",
+        "driver": "bridge",
+        "scope": "local",
+        "internal": false,
+        "attachable": false,
+        "subnets": [
+          "172.18.0.0/16"
+        ],
+        "gateways": [
+          "172.18.0.1"
+        ],
+        "containers": [
+          "EWS",
+          "HMI",
+          "caldera",
+          "kali",
+          "plc",
+          "router",
+          "simulation"
+        ]
+      },
+      "grficsv3_b-ics-net": {
+        "name": "grficsv3_b-ics-net",
+        "driver": "bridge",
+        "scope": "local",
+        "internal": false,
+        "attachable": false,
+        "subnets": [
+          "192.168.95.0/24"
+        ],
+        "gateways": [
+          "192.168.95.1"
+        ],
+        "containers": [
+          "EWS",
+          "plc",
+          "router",
+          "simulation"
+        ]
+      },
+      "grficsv3_c-dmz-net": {
+        "name": "grficsv3_c-dmz-net",
+        "driver": "bridge",
+        "scope": "local",
+        "internal": false,
+        "attachable": false,
+        "subnets": [
+          "192.168.90.0/24"
+        ],
+        "gateways": [
+          "192.168.90.1"
+        ],
+        "containers": [
+          "HMI",
+          "caldera",
+          "kali",
+          "router"
+        ]
+      },
+      "host": {
+        "name": "host",
+        "driver": "host",
+        "scope": "local",
+        "internal": false,
+        "attachable": false,
+        "subnets": [],
+        "gateways": [],
+        "containers": []
+      },
+      "none": {
+        "name": "none",
+        "driver": "null",
+        "scope": "local",
+        "internal": false,
+        "attachable": false,
+        "subnets": [],
+        "gateways": [],
+        "containers": []
+      }
+    },
+    "volumes": {
+      "178657d8382a187d16eb64bc2fa8eebeb03f9bffd9165571d70f22ba81d268cd": {
+        "name": "178657d8382a187d16eb64bc2fa8eebeb03f9bffd9165571d70f22ba81d268cd",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/178657d8382a187d16eb64bc2fa8eebeb03f9bffd9165571d70f22ba81d268cd/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        }
+      },
+      "219a34e579366d6fa7b492d5ade93130a0db7395ff7e1d9c68e2b516c8a21ee6": {
+        "name": "219a34e579366d6fa7b492d5ade93130a0db7395ff7e1d9c68e2b516c8a21ee6",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/219a34e579366d6fa7b492d5ade93130a0db7395ff7e1d9c68e2b516c8a21ee6/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        }
+      },
+      "3291170a5778db9ef1f6c3ccc3b24c333e9a68ca057a4bbdb481ab2ad1381c7d": {
+        "name": "3291170a5778db9ef1f6c3ccc3b24c333e9a68ca057a4bbdb481ab2ad1381c7d",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/3291170a5778db9ef1f6c3ccc3b24c333e9a68ca057a4bbdb481ab2ad1381c7d/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        }
+      },
+      "3a81f7aa43e94420c63e301023cd9c1c0769859325179bf99674330b0b2bb690": {
+        "name": "3a81f7aa43e94420c63e301023cd9c1c0769859325179bf99674330b0b2bb690",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/3a81f7aa43e94420c63e301023cd9c1c0769859325179bf99674330b0b2bb690/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        }
+      },
+      "8567163aec51887f45ae8b3dab96dea16aa0d31415755e030aff6c7bfee1569d": {
+        "name": "8567163aec51887f45ae8b3dab96dea16aa0d31415755e030aff6c7bfee1569d",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/8567163aec51887f45ae8b3dab96dea16aa0d31415755e030aff6c7bfee1569d/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        }
+      },
+      "bloodhound_neo4j-data": {
+        "name": "bloodhound_neo4j-data",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/bloodhound_neo4j-data/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "17f0efa9704aec6e385b30a19f2f88d01e4579bbfd0b55f48d82042576e0e338",
+          "com.docker.compose.project": "bloodhound",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "neo4j-data"
+        }
+      },
+      "bloodhound_postgres-data": {
+        "name": "bloodhound_postgres-data",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/bloodhound_postgres-data/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "0be42e786ff24209de9a7e005a365d858d24cb0e21f9130d9cbcce2dc25df1ff",
+          "com.docker.compose.project": "bloodhound",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "postgres-data"
+        }
+      },
+      "c401f93b361fcbc79048231cc289599be86865a7c70c0dcf53bda5c24d5e8601": {
+        "name": "c401f93b361fcbc79048231cc289599be86865a7c70c0dcf53bda5c24d5e8601",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/c401f93b361fcbc79048231cc289599be86865a7c70c0dcf53bda5c24d5e8601/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        }
+      },
+      "docker-audit-agent_trivy-cache": {
+        "name": "docker-audit-agent_trivy-cache",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/docker-audit-agent_trivy-cache/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "af4223bf0c3c0cbea0340dd429026e7ea3cbfb820625b0157d29b765fc856200",
+          "com.docker.compose.project": "docker-audit-agent",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "trivy-cache"
+        }
+      },
+      "e315f913b5b72800940798f0de45f3b9af27da42334a2656c5142e16a3caf991": {
+        "name": "e315f913b5b72800940798f0de45f3b9af27da42334a2656c5142e16a3caf991",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/e315f913b5b72800940798f0de45f3b9af27da42334a2656c5142e16a3caf991/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.volume.anonymous": ""
+        }
+      },
+      "ics_range_fuxa_appdata": {
+        "name": "ics_range_fuxa_appdata",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_fuxa_appdata/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "18b4605eeb200b689bb3f528de75973779cfd9cd8196d797b59318762663a08b",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "fuxa_appdata"
+        }
+      },
+      "ics_range_fuxa_db": {
+        "name": "ics_range_fuxa_db",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_fuxa_db/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "59b23ffaa648e1d62446f8265ae740ef67de336f4c2722f8c349420b716701aa",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "fuxa_db"
+        }
+      },
+      "ics_range_fuxa_images": {
+        "name": "ics_range_fuxa_images",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_fuxa_images/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "ad71d7c00419f9abed21a8a6d8be2e6b87c6a7edfdadec26a053024086ea3ac9",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "fuxa_images"
+        }
+      },
+      "ics_range_fuxa_logs": {
+        "name": "ics_range_fuxa_logs",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_fuxa_logs/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "da22403751583551ae3949cd91147f966bd6419db542b76674c577975cb57d4b",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "fuxa_logs"
+        }
+      },
+      "ics_range_openplc_data": {
+        "name": "ics_range_openplc_data",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_openplc_data/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "252537aa98160d8ff93648c90e970c9e4c6a849566acd8697d647eaafe4984ce",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "openplc_data"
+        }
+      },
+      "ics_range_shuffle_apps": {
+        "name": "ics_range_shuffle_apps",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_shuffle_apps/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "ae6262133415d69a397e891f55583ceab64c6711c033455a54345b1c304bf6fa",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "shuffle_apps"
+        }
+      },
+      "ics_range_shuffle_db_data": {
+        "name": "ics_range_shuffle_db_data",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_shuffle_db_data/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "be507a1049099d7968245e762edc9a1f6769ea146a8b0573a02c720993f9cbbd",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "shuffle_db_data"
+        }
+      },
+      "ics_range_shuffle_files": {
+        "name": "ics_range_shuffle_files",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_shuffle_files/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "1f7ffd487efb5f90f86e45251c6fd9c50f5f08efd1da96cccfcb56cc93c4d9c2",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "shuffle_files"
+        }
+      },
+      "ics_range_wazuh_var_data": {
+        "name": "ics_range_wazuh_var_data",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/ics_range_wazuh_var_data/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "e30bfa31510304bc24d18febc7a20361c97191319ca172a01fb8711bc297aeb8",
+          "com.docker.compose.project": "ics_range",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "wazuh_var_data"
+        }
+      },
+      "plc_volume": {
+        "name": "plc_volume",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/plc_volume/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "a7e9cd15147bea5c06841a0964f52a400988f0a72b78dfeb616a4372652553b6",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "plc_volume"
+        }
+      },
+      "router_config": {
+        "name": "router_config",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/router_config/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "44e5d35d17aeaf64e4187a909f82b2371805fe02ecf3d6b0301993775ae88ef6",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "router_config"
+        }
+      },
+      "scadalts_db": {
+        "name": "scadalts_db",
+        "driver": "local",
+        "mountpoint": "/var/lib/docker/volumes/scadalts_db/_data",
+        "scope": "local",
+        "labels": {
+          "com.docker.compose.config-hash": "50d65b31533650c33950f13449c864acd0fd4884e7762e846429e090da834862",
+          "com.docker.compose.project": "grficsv3",
+          "com.docker.compose.version": "5.4.0",
+          "com.docker.compose.volume": "scadalts_db"
+        }
+      }
+    }
+  }
+}
